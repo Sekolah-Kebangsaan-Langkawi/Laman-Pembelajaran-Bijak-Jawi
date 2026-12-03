@@ -692,7 +692,8 @@ const GAMES=[
  {id:"bs",e:"✅",n:"Betul atau Salah",d:"Adakah ejaan ini betul?",c:"linear-gradient(135deg,#22c55e,#15803d)"},
  {id:"kilat",e:"⚡",n:"Kilat 30 Saat",d:"Pilih ejaan betul secepat kilat",c:"linear-gradient(135deg,#fbbf24,#ea580c)"},
  {id:"hilang",e:"🔎",n:"Huruf Hilang",d:"Cari huruf yang tertinggal",c:"linear-gradient(135deg,#22d3ee,#0e7490)"},
- {id:"dengar",e:"🎧",n:"Dengar & Pilih",d:"Dengar sebutan, pilih ejaan",c:"linear-gradient(135deg,#fb7185,#be123c)"}];
+ {id:"dengar",e:"🎧",n:"Dengar & Pilih",d:"Dengar sebutan, pilih ejaan",c:"linear-gradient(135deg,#fb7185,#be123c)"},
+ {id:"roda",e:"🎡",n:"Roda Kata",d:"Putar roda, teka huruf Jawi",c:"linear-gradient(135deg,#f59e0b,#b45309)"}];
 const GKAND={1:"huruf tunggal dan perkataan dua suku kata",2:"perkataan 3–4 suku kata dan rangkai kata",3:"perkataan berimbuhan",4:"kata pinjaman Arab dan Inggeris",5:"kata ganda dan perkataan Tahun 5",6:"akronim, tradisi dan hukum ejaan"};
 function gpool(){const y=S.year;let cur=POOL.filter(p=>p.y===y);
  const ex=({2:typeof RK_ALL!=="undefined"?RK_ALL:RANGKAI,3:IMB_AW.concat(IMB_AK,IMB_AP),4:PIN_AR.concat(PIN_EN),5:GANDA,6:AKRO.concat(T_trad)})[y]||[];
@@ -709,7 +710,7 @@ function gwrap(t,inner){return `<div class="card"><button class="btn alt sm" onc
 function rMain(){clearInterval(GT);const el=$('#p-main');
  if(!GM){el.innerHTML=`<div class="card"><h2>🎮 Pusat Permainan</h2><p>Tahun ${S.year}: <b>${GKAND[S.year]}</b>.<br><small>Tukar tahun di bahagian atas untuk kandungan lain.</small></p>
   <div class="gmenu">${GAMES.map(g=>`<div class="gcard" style="background:${g.c}" onclick="GM='${g.id}';rMain()"><div style="font-size:38px">${g.e}</div><b>${g.n}</b><small>${g.d}</small><small>🏆 ${hget(g.id)}</small></div>`).join("")}</div></div>`;return}
- ({susun:gSusun,padan:gPadan,bs:gBS,kilat:gKilat,hilang:gHilang,dengar:gDengar})[GM]()}
+ ({susun:gSusun,padan:gPadan,bs:gBS,kilat:gKilat,hilang:gHilang,dengar:gDengar,roda:gRoda})[GM]()}
 /* 1. Susun Huruf */
 function gSusun(){const el=$('#p-main');
  el.innerHTML=gwrap('🧩 Susun Huruf',`<p>Lihat perkataan Rumi. Tekan huruf Jawi mengikut urutan <b>dari kanan ke kiri</b>.</p><div class="row"><span>Markah: <b id="gs">0</b></span><span>Berturut: <b id="gst">0</b></span></div><div id="garea"></div>`);
@@ -771,6 +772,48 @@ function gHilang(){const el=$('#p-main');const words=shuf(gpool().filter(p=>gwor
   $('#hA').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.parentNode.dataset.l)return;b.parentNode.dataset.l=1;const ok=b.dataset.v===ans;stat('hilang',ok,w.r);b.classList.add(ok?'right':'wrong');
    if(!ok)b.parentNode.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===ans)x.classList.add('right')});if(ok)st.s+=10;$('#hS').textContent=st.s;
    $('#hM').innerHTML=ok?'<span class="ok">✔ Betul!</span>':`<span class="no">✘ Salah.</span> <span class="jw big">${w.j}</span>`;st.i++;setTimeout(next,ok?800:1800)})};next()}
+/* 7. Roda Kata (gaya Roda Impian) */
+const RODA=[100,200,50,300,0,150,500,250];
+function gRoda(){const el=$('#p-main');const words=shuf(gpool().filter(p=>gword(p)&&[...p.j].length<=7));
+ const st={s:0,r:0,l:3,i:0,n:5,v:null,rot:0,spin:false,g:new Set(),w:null,over:false};
+ const cols=['#ef4444','#f59e0b','#22c55e','#06b6d4','#6b7280','#8b5cf6','#ec4899','#3b82f6'];
+ const grad='conic-gradient('+cols.map((c,i)=>c+' '+(i*45)+'deg '+((i+1)*45)+'deg').join(',')+')';
+ const labels=RODA.map((v,i)=>`<span style="position:absolute;left:50%;top:50%;transform:rotate(${i*45+22.5}deg) translateY(-84px) translateX(-50%);transform-origin:0 0;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 2px #0008;width:0">${v?v:'💥'}</span>`).join('');
+ el.innerHTML=gwrap('🎡 Roda Kata',`<p>Putar roda, kemudian pilih satu huruf Jawi. Huruf betul beri markah <b>(nilai roda × bilangan huruf)</b>. Huruf salah, nyawa ❤️ berkurang. 💥 = Bankrap, markah pusingan ini hilang.</p>
+ <div class="row"><span>Markah: <b id="rS">0</b></span><span id="rL">❤️❤️❤️</span><span id="rN">Perkataan 1/5</span></div>
+ <div style="position:relative;width:220px;height:230px;margin:6px auto"><div style="position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:26px;z-index:3">🔻</div>
+  <div id="rW" style="position:absolute;left:10px;top:24px;width:200px;height:200px;border-radius:50%;background:${grad};border:5px solid #1f2937;transition:transform 3.2s cubic-bezier(.17,.67,.2,1);transform:rotate(0deg)">${labels}</div></div>
+ <div style="text-align:center"><button class="btn" id="rSp">🎡 Putar!</button> <span id="rV" style="font-weight:800;margin-left:8px"></span></div>
+ <div id="rA"></div>`);
+ const hearts=()=>$('#rL').textContent=st.l>0?'❤️'.repeat(st.l):'💔';
+ const board=()=>{const w=st.w,ch=[...w.j];
+  const letters=[...new Set(ch)];const extra=shuf(LET.slice(0,28).map(l=>l[0]).filter(c=>!letters.includes(c))).slice(0,Math.max(4,14-letters.length));
+  const keys=st.keys||(st.keys=shuf([...letters,...extra]));
+  $('#rA').innerHTML=`<p style="text-align:center;font-size:24px;font-weight:800;color:var(--teal);margin:8px">${w.r} <button class="btn alt sm" id="rSay">🔊</button></p>
+  <div style="direction:rtl;text-align:center">${ch.map(c=>`<div class="fcard"><span class="jw" style="font-size:calc(38px*var(--jw))">${st.g.has(c)?c:'&nbsp;'}</span></div>`).join("")}</div>
+  <div class="opts" style="grid-template-columns:repeat(5,1fr);margin-top:10px">${keys.map(c=>`<div class="opt" data-v="${c}" style="${st.g.has(c)?'opacity:.35;pointer-events:none':''}"><span class="jw">${c}</span></div>`).join("")}</div><p id="rM" style="text-align:center;min-height:24px"></p>`;
+  $('#rSay').onclick=()=>speakW(w);
+  $('#rA').querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.v))};
+ const newWord=()=>{st.w=words[st.i%words.length];st.g=new Set();st.keys=null;st.r=0;st.v=null;$('#rN').textContent='Perkataan '+(st.i+1)+'/'+st.n;$('#rV').textContent='';board()};
+ const end=(why)=>{st.over=true;const nw=hsave('roda',st.s);$('#rA').innerHTML=`<p style="text-align:center;font-size:22px">${why}<br>Markah <b>${st.s}</b>${nw&&st.s>0?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gRoda()">Main lagi</button></div>`;$('#rSp').disabled=true};
+ const msg=h=>{const m=$('#rM');if(m)m.innerHTML=h};
+ function pick(c){if(st.over||st.spin)return;if(st.v===null){msg('<span class="no">Putar roda dahulu! 🎡</span>');return}
+  const w=st.w,cnt=[...w.j].filter(x=>x===c).length;st.g.add(c);
+  if(cnt>0){const gain=st.v*cnt;st.s+=gain;st.r+=gain;stat('roda',true,w.r);$('#rS').textContent=st.s;st.v=null;$('#rV').textContent='';board();
+   const done=[...new Set([...w.j])].every(x=>st.g.has(x));
+   if(done){st.s+=300;$('#rS').textContent=st.s;msg(`<span class="ok">✔ Tahniah! +300 bonus</span> <span class="jw big">${w.j}</span>`);st.i++;
+    setTimeout(()=>{if(st.i>=st.n)end('Tamat! Semua perkataan selesai 🎉');else newWord()},1600)}
+   else msg(`<span class="ok">✔ Betul! +${gain}</span>`)}
+  else{st.l--;stat('roda',false,w.r);st.v=null;$('#rV').textContent='';hearts();board();
+   if(st.l<=0){msg(`<span class="no">✘ Nyawa habis.</span> <span class="jw big">${w.j}</span>`);$('#rA').querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');setTimeout(()=>end('Tamat!'),1800)}
+   else msg('<span class="no">✘ Huruf itu tiada.</span> Putar semula.')}}
+ $('#rSp').onclick=()=>{if(st.spin||st.over)return;if(st.v!==null){msg('Pilih satu huruf dahulu.');return}
+  st.spin=true;$('#rSp').disabled=true;const idx=Math.floor(Math.random()*RODA.length);
+  st.rot+=360*5+((360-(idx*45+22.5)-(st.rot%360)+360)%360);$('#rW').style.transform='rotate('+st.rot+'deg)';
+  setTimeout(()=>{st.spin=false;$('#rSp').disabled=false;const v=RODA[idx];
+   if(v===0){const lost=st.r;st.s-=lost;st.r=0;$('#rS').textContent=st.s;st.v=null;$('#rV').textContent='💥 Bankrap!';msg(lost?`<span class="no">Markah pusingan hilang (−${lost}). Putar lagi.</span>`:'<span class="no">Bankrap! Putar lagi.</span>')}
+   else{st.v=v;$('#rV').textContent='Nilai: '+v;msg('Pilih satu huruf Jawi.')}},3300)};
+ hearts();newWord()}
 /* 6. Dengar & Pilih */
 function gDengar(){const el=$('#p-main');const pool=gpool();const words=shuf(pool);const st={s:0,i:0,n:10};
  el.innerHTML=gwrap('🎧 Dengar & Pilih',`<p>Tekan 🔊, dengar sebutan, kemudian pilih ejaan Jawi yang betul.<br><small>Tiada bunyi? Tekan “Tunjuk Rumi”.</small></p><div class="row"><span>Markah: <b id="dS">0</b></span><span id="dN">1/10</span></div><div id="dA"></div>`);
