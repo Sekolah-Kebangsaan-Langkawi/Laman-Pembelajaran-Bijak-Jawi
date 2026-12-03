@@ -402,8 +402,11 @@ const DSKP={};[1,2,3,4,5,6].forEach(y=>DSKP[y]=dskpUnits(y));
 
 /* ---------- Bunyi (hanya jika suara Melayu ada) ---------- */
 let msVoice=null;
-function findVoice(){if(!window.speechSynthesis)return;msVoice=speechSynthesis.getVoices().find(v=>/^ms/i.test(v.lang))||null}
-if(window.speechSynthesis){findVoice();speechSynthesis.onvoiceschanged=findVoice}
+function findVoice(){if(!window.speechSynthesis)return;let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
+ const m=vs.filter(v=>/^ms([-_]|$)/i.test(v.lang));const pref=['ms-my','ms'];
+ const rk=v=>{const l=v.lang.toLowerCase().replace('_','-');const i=pref.indexOf(l);return(v.localService?0:10)+(i<0?9:i)};
+ msVoice=m.sort((x,y)=>rk(x)-rk(y))[0]||null}
+if(window.speechSynthesis){findVoice();try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}}
 let arVoice=null;function findAr(){if(!window.speechSynthesis)return;arVoice=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}
 if(window.speechSynthesis){findAr();speechSynthesis.addEventListener('voiceschanged',findAr)}
 const SPK={Qaf:'qaf',Kaf:'kaf',Tha:'sa',Tho:'toh',Zho:'zoh',Kho:'koh',Ghain:'gayn','‘Ain':'ayn',Alif:'alif',Hamzah:'hamzah','Ta marbutah':'ta marbuta','Alif maksurah':'alif maksura',Nga:'nga',Nya:'nya',Syin:'syin',Dad:'dad',Sad:'sad'};
@@ -412,9 +415,10 @@ function sayLetter(c){const l=LMAP[c];if(!l)return;
  else say(SPK[l[1]]||l[1])}
 let sayWarned=false;
 function say(t){if(!window.speechSynthesis){alert('Peranti ini tidak menyokong bunyi.');return}
- const u=new SpeechSynthesisUtterance(t);u.lang=msVoice?msVoice.lang:'ms-MY';if(msVoice)u.voice=msVoice;u.rate=.75;
- if(!msVoice&&!sayWarned){sayWarned=true;try{toast('Suara Bahasa Melayu tiada pada peranti ini. Bunyi mungkin kurang tepat.')}catch(e){}}
- speechSynthesis.cancel();speechSynthesis.speak(u)}
+ if(!msVoice)findVoice();
+ const u=new SpeechSynthesisUtterance(t);u.lang=msVoice?msVoice.lang.replace('_','-'):'ms-MY';if(msVoice)u.voice=msVoice;u.rate=.85;u.pitch=1;u.volume=1;
+ if(!msVoice&&!sayWarned){sayWarned=true;try{toast('Suara Bahasa Melayu tiada pada peranti ini. Pasang suara Melayu dalam Tetapan Text-to-speech telefon.')}catch(e){}}
+ try{speechSynthesis.cancel()}catch(e){}try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)}
 function toast(m){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;background:#4c1d95;color:#fff;padding:10px 14px;border-radius:14px;z-index:99;font-weight:600;text-align:center;box-shadow:0 4px 0 #2e1065;display:none';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',3500)}
 
 /* ---------- Navigasi ---------- */
