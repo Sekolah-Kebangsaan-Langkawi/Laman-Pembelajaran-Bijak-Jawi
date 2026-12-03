@@ -748,7 +748,7 @@ function drawG(){const a=$('#garea');if(!a)return;const w=G.w;const cur=G.a.map(
  <div class="row" style="margin-top:8px"><button class="btn alt sm" id="gu">⌫ Undur</button><button class="btn alt sm" id="gn">Langkau</button></div><p id="gm"></p>`;
  a.querySelectorAll('.fcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(G.used.has(i)||G.done)return;G.used.add(i);G.a.push(G.l.find(x=>x.i===i));drawG();
   if(G.a.length===[...w.j].length){const ok=G.a.map(x=>x.c).join("")===w.j;stat('susun',ok,w.r);G.done=true;
-   if(ok){G.s+=10;G.st++;$('#gm').innerHTML='<span class="ok">✔ Betul! +10</span>'}else{G.st=0;$('#gm').innerHTML=`<span class="no">✘ Salah.</span> Jawapan: <span class="jw big">${w.j}</span>`}
+   if(ok){G.s+=10;G.st++;if(G.st%5===0)setTimeout(celebrate,250);$('#gm').innerHTML='<span class="ok">✔ Betul! +10</span>'}else{G.st=0;$('#gm').innerHTML=`<span class="no">✘ Salah.</span> Jawapan: <span class="jw big">${w.j}</span>`}
    hsave('susun',G.s);$('#gs').textContent=G.s;$('#gst').textContent=G.st;setTimeout(()=>{G.done=false;nextG()},ok?900:2200)}});
  $('#gu').onclick=()=>{const x=G.a.pop();if(x)G.used.delete(x.i);drawG()};$('#gn').onclick=()=>{G.st=0;nextG()}}
 /* 2. Padan Kad */
@@ -759,7 +759,7 @@ function gPadan(){const el=$('#p-main');const ps=shuf(gpool().filter(p=>[...p.j]
   $('#pdm').textContent=st.moves;
   $('#pdg').querySelectorAll('.mcard').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(st.lock||st.open.includes(i)||st.done.has(cards[i].k))return;st.open.push(i);draw();
    if(st.open.length===2){st.moves++;const [a,b]=st.open.map(x=>cards[x]);
-    if(a.k===b.k&&a.t!==b.t){st.done.add(a.k);st.open=[];stat('padan',true,a.k);draw();if(st.done.size===ps.length){const sc=Math.max(10,120-st.moves*8);const nw=hsave('padan',sc);$('#pdr').innerHTML=`<p class="ok" style="font-size:20px">🎉 Siap dalam ${st.moves} gerakan! Markah ${sc}${nw?' · rekod baharu!':''}</p><button class="btn" onclick="gPadan()">Main lagi</button>`}}
+    if(a.k===b.k&&a.t!==b.t){st.done.add(a.k);st.open=[];stat('padan',true,a.k);draw();if(st.done.size===ps.length){setTimeout(celebrate,250);const sc=Math.max(10,120-st.moves*8);const nw=hsave('padan',sc);$('#pdr').innerHTML=`<p class="ok" style="font-size:20px">🎉 Siap dalam ${st.moves} gerakan! Markah ${sc}${nw?' · rekod baharu!':''}</p><button class="btn" onclick="gPadan()">Main lagi</button>`}}
     else{st.lock=true;stat('padan',false,a.k);setTimeout(()=>{st.open=[];st.lock=false;draw()},800)}}})};
  el.innerHTML=gwrap('🃏 Padan Kad',`<p>Buka dua kad. Padankan perkataan <b>Rumi</b> dengan tulisan <b>Jawi</b>.</p><p>Gerakan: <b id="pdm">0</b></p><div id="pdg" class="mgrid"></div><div id="pdr"></div>`);draw()}
 /* 3. Betul atau Salah */
@@ -770,20 +770,20 @@ function gBS(){const el=$('#p-main');const pool=gpool();const words=pool.filter(
   $('#bsA').innerHTML=`<p style="text-align:center;font-size:30px;font-weight:800;color:var(--teal);margin:6px">${w.r}</p><div class="jw big" style="text-align:center;margin:6px">${shown}</div>
   <div class="row" style="justify-content:center"><button class="btn" id="bsY" style="background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 4px 0 #14532d">✔ Betul</button><button class="btn" id="bsN" style="background:linear-gradient(180deg,#fb7185,#be123c);box-shadow:0 4px 0 #881337">✘ Salah</button></div><p id="bsM" style="text-align:center"></p>`;
   const ans=v=>{$('#bsY').disabled=$('#bsN').disabled=true;const ok=v===real;stat('bs',ok,w.r);
-   if(ok){st.s+=10;$('#bsM').innerHTML='<span class="ok">✔ Tepat! +10</span>'}else{st.life--;$('#bsM').innerHTML=`<span class="no">✘ Salah.</span> Ejaan betul: <span class="jw big">${w.j}</span>`}
+   if(ok){st.s+=10;st.k=(st.k||0)+1;if(st.k%10===0)setTimeout(celebrate,250);$('#bsM').innerHTML='<span class="ok">✔ Tepat! +10</span>'}else{st.k=0;st.life--;$('#bsM').innerHTML=`<span class="no">✘ Salah.</span> Ejaan betul: <span class="jw big">${w.j}</span>`}
    $('#bsS').textContent=st.s;$('#bsL').textContent='❤️'.repeat(Math.max(st.life,0))+'🖤'.repeat(3-Math.max(st.life,0));setTimeout(next,ok?700:1900)};
   $('#bsY').onclick=()=>ans(true);$('#bsN').onclick=()=>ans(false)};next()}
 /* 4. Kilat 30 saat */
-function gKilat(){const el=$('#p-main');const pool=gpool();const st={s:0,combo:0,t:30,on:true};
+function gKilat(){const el=$('#p-main');const pool=gpool();const st={s:0,combo:0,t:30,on:true,ok:0,bad:0};
  el.innerHTML=gwrap('⚡ Kilat 30 Saat',`<p>Pilih ejaan Jawi yang betul sebanyak mungkin dalam <b>30 saat</b>. Jawapan berturut-turut beri bonus!</p><div class="row"><span>Markah: <b id="kS">0</b></span><span>⏱ <b id="kT">30</b>s</span><span>🔥 <b id="kC">0</b></span></div><div class="bar"><i id="kB" style="width:100%"></i></div><div id="kA"></div>`);
  const next=()=>{if(!st.on)return;const w=pool[Math.floor(Math.random()*pool.length)];
   const opts=shuf([w.j,...mutate(w,pool).slice(0,2)].filter((v,i,a)=>a.indexOf(v)===i));
   $('#kA').innerHTML=`<p style="text-align:center;font-size:30px;font-weight:800;color:var(--teal);margin:8px">${w.r}</p><div class="opts">${opts.map(v=>`<div class="opt" data-v="${v}"><span class="jw">${v}</span></div>`).join("")}</div>`;
   $('#kA').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(!st.on||b.dataset.lock)return;const ok=b.dataset.v===w.j;stat('kilat',ok,w.r);
-   if(ok){st.combo++;st.s+=10+Math.min(st.combo-1,5)*2;b.classList.add('right')}else{st.combo=0;b.classList.add('wrong');st.t=Math.max(0,st.t-2)}
+   if(ok){st.ok++;st.combo++;st.s+=10+Math.min(st.combo-1,5)*2;b.classList.add('right')}else{st.bad++;st.combo=0;b.classList.add('wrong');st.t=Math.max(0,st.t-2)}
    $('#kS').textContent=st.s;$('#kC').textContent=st.combo;setTimeout(next,ok?150:450)})};
  clearInterval(GT);GT=setInterval(()=>{if(!$('#kT')){clearInterval(GT);return}st.t--;$('#kT').textContent=Math.max(st.t,0);$('#kB').style.width=Math.max(st.t,0)/30*100+'%';
-  if(st.t<=0){clearInterval(GT);st.on=false;const nw=hsave('kilat',st.s);$('#kA').innerHTML=`<p style="text-align:center;font-size:22px">⏱ Masa tamat! Markah <b>${st.s}</b>${nw?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gKilat()">Main lagi</button></div>`}},1000);next()}
+  if(st.t<=0){clearInterval(GT);st.on=false;const nw=hsave('kilat',st.s);if(st.bad===0&&st.ok>=8)setTimeout(celebrate,250);$('#kA').innerHTML=`<p style="text-align:center;font-size:22px">⏱ Masa tamat! Markah <b>${st.s}</b>${nw?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gKilat()">Main lagi</button></div>`}},1000);next()}
 /* 5. Huruf Hilang */
 function gHilang(){const el=$('#p-main');const words=shuf(gpool().filter(p=>gword(p)&&[...p.j].length<=7));const st={s:0,i:0,n:10};
  el.innerHTML=gwrap('🔎 Huruf Hilang',`<p>Satu huruf Jawi telah hilang. Pilih huruf yang betul.</p><div class="row"><span>Markah: <b id="hS">0</b></span><span id="hN">1/10</span></div><div id="hA"></div>`);
