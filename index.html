@@ -569,7 +569,11 @@ function rSurih(){const el=$('#p-surih');
   <div class="card"><h3>${TR.label}</h3><div class="seg"><button class="${TR.font==='n'?'on':''}" onclick="TR.font='n';rSurih()">Khat Nasakh</button><button class="${TR.font==='r'?'on':''}" onclick="TR.font='r';rSurih()">Khat Riq'ah</button></div><div class="cv" id="cv"><canvas id="cg"></canvas><canvas id="cd"></canvas></div>
   <div class="row" style="margin-top:8px"><button class="btn alt sm" id="tdemo">▶ Lihat arah tulis</button><button class="btn alt sm" id="tclr">🧽 Padam</button>
   <button class="btn alt sm" id="tgd">Panduan: ${["tiada","jelas","pudar"][TR.guide===0?0:TR.guide]}</button><button class="btn gold" id="tchk">✔ Semak</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn alt" id="tprev">◀ Sebelumnya</button><button class="btn" id="tnext">Seterusnya ▶</button></div>
   <p id="tmsg"></p></div>`;
+  {const isL=TR.text.length===1&&LMAP[TR.text];const L=isL?LET.map(l=>({t:l[0],l:'Huruf '+l[1]})):words.map(w=>({t:w.j,l:w.r}));
+   let i=L.findIndex(x=>x.t===TR.text);const mv=d=>{if(!L.length)return;i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;TR.text=L[i].t;TR.label=L[i].l;rSurih();window.scrollTo(0,0)};
+   $('#tnext').onclick=()=>mv(1);$('#tprev').onclick=()=>mv(-1)}
   el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{TR.text=c.dataset.t;TR.label=c.dataset.l;rSurih()});
   setupTrace()}
 function setupTrace(){const cv=$('#cv'),cg=$('#cg'),cd=$('#cd');if(!cv)return;
