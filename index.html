@@ -647,14 +647,25 @@ function setupTrace(){const cv=$('#cv'),cg=$('#cg'),cd=$('#cd');if(!cv)return;
 /* ---------- Kuiz ---------- */
 function stat(type,ok,key){S.ws[key]=S.ws[key]||{c:0,w:0};ok?S.ws[key].c++:S.ws[key].w++;S.ls[type+'_c']=(S.ls[type+'_c']||0)+(ok?1:0);S.ls[type+'_t']=(S.ls[type+'_t']||0)+1;save()}
 const QN={j2r:"Baca Jawi",r2j:"Eja Jawi",az:"Avuzarzad",huruf:"Nama huruf"};
+/* Kuiz mengikut silibus: perkataan Tahun semasa sahaja, ikut unit DSKP (data GLOS) */
+let QU=-1;
+const kword=a=>({r:a[0],j:a[1]});
+const kyear=()=>{const m=new Map();(GLOS[S.year]||[]).forEach(g=>g[1].forEach(a=>{if(!/\s/.test(a[0])&&!m.has(a[0]))m.set(a[0],kword(a))}));return [...m.values()]};
+const kunits=()=>(GLOS[S.year]||[]).map((g,i)=>[i,g[0],g[1].filter(a=>!/\s/.test(a[0])&&[...a[1]].length>=3).map(kword)]).filter(u=>u[2].length>=4);
+const kpool=()=>{const sel=QU>=0&&kunits().find(x=>x[0]===QU);return sel?sel[2]:kunits().flatMap(u=>u[2]).filter((w,i,a)=>a.findIndex(z=>z.r===w.r)===i)};
+const findW=k=>{let w=POOL.find(p=>p.r===k);if(w)return w;for(const y in GLOS)for(const g of GLOS[y])for(const a of g[1])if(a[0]===k)return kword(a);return null};
 let Q=null;
 function rKuiz(){const el=$('#p-kuiz');
   if(Q&&Q.i<Q.qs.length){drawQ();return}
   if(Q&&Q.i>=Q.qs.length){const pct=Q.score/Q.qs.length;if(Q.score===Q.qs.length&&!Q.cel){Q.cel=1;setTimeout(celebrate,250)}
     el.innerHTML=`<div class="card" style="text-align:center"><h2>Tamat!</h2><div class="stars">${pct>=.8?'🏆':pct>=.5?'👍':'💪'}</div><div class="big" style="font-size:48px;font-weight:800;color:var(--teal)">${Q.score}/${Q.qs.length}</div>
     <p>${pct>=.8?'Hebat! Anda pakar Jawi.':pct>=.5?'Bagus! Ulang lagi untuk lebih mahir.':'Jangan putus asa. Baca semula pelajaran dan cuba lagi.'}</p><button class="btn" onclick="Q=null;rKuiz()">Main lagi</button> <button class="btn alt" onclick="go('belajar')">Belajar semula</button></div>`;return}
-  el.innerHTML=`<div class="card"><h2>Kuiz Tahun ${S.year}</h2><p>10 soalan daripada perkataan dan hukum Jawi Tahun 1 hingga ${S.year}.</p>
-  <button class="btn" onclick="startQuiz()">Mula Kuiz</button></div>`}
+  const us=kunits();if(!us.some(u=>u[0]===QU))QU=-1;
+  el.innerHTML=`<div class="card"><h2>Kuiz Tahun ${S.year}</h2><p>10 soalan daripada perkataan Bidang Jawi <b>Tahun ${S.year} sahaja</b>, mengikut unit DSKP. Pilih unit:</p>
+  <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0">
+  <button class="btn ${QU===-1?'':'alt'}" onclick="QU=-1;rKuiz()">Semua unit Tahun ${S.year}</button>
+  ${us.map(u=>`<button class="btn ${QU===u[0]?'':'alt'}" style="text-align:left" onclick="QU=${u[0]};rKuiz()">${u[1]} <small>(${u[2].length} perkataan)</small></button>`).join("")}</div>
+  <button class="btn gold" onclick="startQuiz()">▶ Mula Kuiz</button></div>`}
 function mutate(w,pool){const j=w.j,out=new Set();
   if(/ق$/.test(j))out.add(j.replace(/ق$/,'ك'));else if(/[^ا]ك$/.test(j))out.add(j.replace(/ك$/,'ق'));
   const i1=j.indexOf('ا',1);if(i1>0)out.add(j.slice(0,i1)+j.slice(i1+1));
@@ -665,13 +676,15 @@ function mutate(w,pool){const j=w.j,out=new Set();
   for(const p of pool.slice().sort(()=>Math.random()-.5)){if(arr.length>=3)break;if(p.j!==j&&!arr.includes(p.j))arr.push(p.j)}
   return arr}
 function pick(arr,n,not){const a=arr.filter(x=>x!==not).sort(()=>Math.random()-.5);return a.slice(0,n)}
-function startQuiz(){const pool=POOL.filter(p=>p.y<=S.year);const qs=[];
-  const types=S.year===1?["j2r","r2j","huruf","j2r","r2j","huruf","az","j2r","r2j","az"]:["j2r","r2j","az","j2r","r2j","huruf","j2r","r2j","az","j2r"];
-  types.forEach(t=>{if(t==="huruf"){const l=LET[Math.floor(Math.random()*(S.year===1?28:37))];qs.push({t,l})}
-    else if(t==="az"){const c=pool.filter(p=>forms(p.j).some(x=>x.cut));qs.push({t,w:c[Math.floor(Math.random()*c.length)]})}
-    else qs.push({t,w:pool[Math.floor(Math.random()*pool.length)]})});
+function startQuiz(){const pool=kpool();if(pool.length<2){toast('Tiada perkataan untuk unit ini');return}const yp=kyear();const qs=[];
+  const full=S.year===1&&QU===-1;
+  const types=full?["j2r","r2j","huruf","j2r","r2j","huruf","az","j2r","r2j","az"]:["j2r","r2j","j2r","r2j","j2r","r2j","j2r","r2j","j2r","r2j"];
+  const bag=[];const take=()=>{if(!bag.length)bag.push(...pool.slice().sort(()=>Math.random()-.5));return bag.pop()};
+  types.forEach(t=>{if(t==="huruf"){const l=LET[Math.floor(Math.random()*28)];qs.push({t,l})}
+    else if(t==="az"){const c=pool.filter(p=>forms(p.j).some((x,i,a)=>x.cut&&i<a.length));qs.push({t,w:(c.length?c:pool)[Math.floor(Math.random()*(c.length||pool.length))]})}
+    else qs.push({t,w:take()})});
   Q={qs,i:0,score:0};drawQ()}
-function drawQ(){const el=$('#p-kuiz');const q=Q.qs[Q.i];const pool=POOL.filter(p=>p.y<=S.year);
+function drawQ(){const el=$('#p-kuiz');const q=Q.qs[Q.i];const pool=kyear();
   const head=`<div class="card"><small>Soalan ${Q.i+1}/${Q.qs.length} · ${QN[q.t]}</small><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>`;
   const fin=(ok,key,type)=>{stat(type,ok,key);if(ok)Q.score++;setTimeout(()=>{Q.i++;if(Q.i>=Q.qs.length){S.quiz.push({d:Date.now(),y:S.year,s:Q.score,n:Q.qs.length});S.quiz=S.quiz.slice(-60);save()}rKuiz()},ok?700:1600)};
   if(q.t==="j2r"||q.t==="r2j"||q.t==="huruf"){let opts,ans,ques,key;
@@ -693,10 +706,10 @@ function celebrate(){const d=document.createElement('div');d.className='cel';con
   e.style.animationDuration=(2.8+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*1.6)+'s';d.appendChild(e)}
  document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
 /* Ulang perkataan lemah: soalan diulang sehingga betul */
-function reWord(k,nextIdx){const w=POOL.find(p=>p.r===k);if(!w)return;const pool=POOL.filter(p=>p.y<=S.year);
+function reWord(k,nextIdx){const w=findW(k);if(!w)return;const pool=kyear().length>3?kyear():POOL.filter(p=>p.y<=S.year);
  const steps=['r2j','j2r'];let si=0;
  const done=()=>{const e=S.ws[k]=S.ws[k]||{c:0,w:0};celebrate();e.c++;e.w=Math.max(0,e.w-1);save();
-  const rest=Object.entries(S.ws).filter(([x,v])=>v.w>0&&x!==k&&POOL.some(p=>p.r===x)).sort((a,b)=>b[1].w-a[1].w);
+  const rest=Object.entries(S.ws).filter(([x,v])=>v.w>0&&x!==k&&findW(x)).sort((a,b)=>b[1].w-a[1].w);
   const nx=rest.length?rest[0][0]:null;
   modal(`<h2>🎉 Tahniah!</h2><div class="jw big" style="text-align:center">${w.j}</div><p style="text-align:center;font-size:24px;font-weight:800;color:var(--teal)">${w.r}</p><p style="text-align:center"><span class="ok">✔ Kedua-dua soalan betul.</span>${e.w>0?` Masih ada ${e.w} kesilapan lama; ulang lagi jika mahu.`:' Perkataan ini sudah dikuasai.'}</p>
   <p style="text-align:center">${nx?`<button class="btn" onclick="reWord(${JSON.stringify(nx).replace(/"/g,'&quot;')})">Perkataan lemah seterusnya ➜</button> `:''}<button class="btn alt" onclick="reWord(${JSON.stringify(k).replace(/"/g,'&quot;')})">Ulang lagi</button></p>`)};
@@ -864,7 +877,7 @@ function rAnalisis(){const el=$('#p-analisis');
   el.innerHTML=`${stOk?'':'<div class="card" style="border:2px solid #dc2626"><b>⚠ Penyimpanan peranti tidak tersedia.</b><p>Kemajuan hanya kekal selagi halaman ini dibuka. Buka aplikasi di Chrome melalui pautan GitHub Pages (atau fail yang dimuat turun) supaya data tersimpan.</p></div>'}<div class="card"><h2>📊 Analisis Saya</h2><p>Unit selesai: <b>${dn}/${tot}</b> · Huruf dipelajari: <b>${lets}</b> · Item disurih ⭐⭐ ke atas: <b>${traced}</b></p><p>Soalan dijawab: <b>${ans}</b> (betul <b>${good}</b>) · Permainan dimainkan: <b>${gms}</b> · Kuiz diambil: <b>${S.quiz.length}</b></p></div>
   <div class="card"><h3>Ketepatan mengikut kemahiran</h3>${rows.map(r=>{const p=pct(r[0]);return `<p style="margin:8px 0 2px">${r[1]} <b>${p===null?'–':p+'%'}</b></p><div class="bar"><i style="width:${p||0}%;background:${p===null?'#e5e7eb':p>=70?'#16a34a':p>=50?'#f59e0b':'#dc2626'}"></i></div>`}).join("")}</div>
   <div class="card"><h3>Purata kuiz setiap tahun</h3>${byY.map(y=>`<p style="margin:8px 0 2px">Tahun ${y[0]} <small>(${y[1]} kuiz)</small> <b>${y[2]===null?'–':y[2]+'%'}</b></p><div class="bar"><i style="width:${y[2]||0}%"></i></div>`).join("")}</div>
-  <div class="card"><h3>Perkataan perlu diulang</h3>${weak.length?`<div class="words">${weak.map(([k,v])=>{const w=POOL.find(p=>p.r===k);return w?`<div class="w" style="cursor:pointer" onclick="reWord(this.dataset.k)" data-k="${w.r.replace(/"/g,'')}"><div class="jw">${w.j}</div><div class="r">${w.r}</div><small>salah ${v.w}× · 👆 tekan untuk ulang</small></div>`:''}).join("")}</div>`:'<p>Belum ada. Cuba kuiz dahulu!</p>'}</div>
+  <div class="card"><h3>Perkataan perlu diulang</h3>${weak.length?`<div class="words">${weak.map(([k,v])=>{const w=findW(k);return w?`<div class="w" style="cursor:pointer" onclick="reWord(this.dataset.k)" data-k="${w.r.replace(/"/g,'')}"><div class="jw">${w.j}</div><div class="r">${w.r}</div><small>salah ${v.w}× · 👆 tekan untuk ulang</small></div>`:''}).join("")}</div>`:'<p>Belum ada. Cuba kuiz dahulu!</p>'}</div>
   <div class="card"><button class="btn alt sm" onclick="if(confirm('Padam semua kemajuan pada peranti ini?')){S={year:S.year,done:{},quiz:[],ws:{},ls:{},trace:{},scale:S.scale};save();rAnalisis()}">Padam data saya</button><p><small>Data disimpan pada peranti ini sahaja.</small></p></div>`}
 
 drawYears();go('belajar');
