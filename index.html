@@ -123,6 +123,9 @@ nav button.on{color:#be185d}nav button.on span{transform:translateY(-4px) scale(
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mcard{min-height:76px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer;padding:4px;font-family:'JawiFont',serif;border:3px solid #fff}
 .mcard.up{background:#fff;color:#4c1d95;font-family:inherit;font-size:17px;border-color:#c4b5fd}.mcard.up .jw{color:#4c1d95}.mcard.ok{background:#dcfce7;border-color:#22c55e}
+.cel{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+.cel span{position:absolute;top:-60px;font-size:30px;animation:celfall linear forwards}
+@keyframes celfall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(112vh) rotate(25deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -647,7 +650,7 @@ const QN={j2r:"Baca Jawi",r2j:"Eja Jawi",az:"Avuzarzad",huruf:"Nama huruf"};
 let Q=null;
 function rKuiz(){const el=$('#p-kuiz');
   if(Q&&Q.i<Q.qs.length){drawQ();return}
-  if(Q&&Q.i>=Q.qs.length){const pct=Q.score/Q.qs.length;
+  if(Q&&Q.i>=Q.qs.length){const pct=Q.score/Q.qs.length;if(Q.score===Q.qs.length&&!Q.cel){Q.cel=1;setTimeout(celebrate,250)}
     el.innerHTML=`<div class="card" style="text-align:center"><h2>Tamat!</h2><div class="stars">${pct>=.8?'🏆':pct>=.5?'👍':'💪'}</div><div class="big" style="font-size:48px;font-weight:800;color:var(--teal)">${Q.score}/${Q.qs.length}</div>
     <p>${pct>=.8?'Hebat! Anda pakar Jawi.':pct>=.5?'Bagus! Ulang lagi untuk lebih mahir.':'Jangan putus asa. Baca semula pelajaran dan cuba lagi.'}</p><button class="btn" onclick="Q=null;rKuiz()">Main lagi</button> <button class="btn alt" onclick="go('belajar')">Belajar semula</button></div>`;return}
   el.innerHTML=`<div class="card"><h2>Kuiz Tahun ${S.year}</h2><p>10 soalan daripada perkataan dan hukum Jawi Tahun 1 hingga ${S.year}.</p>
@@ -684,10 +687,15 @@ function drawQ(){const el=$('#p-kuiz');const q=Q.qs[Q.i];const pool=POOL.filter(
     el.querySelector('#qaz').onclick=()=>{const ok=[...want].every(i=>sel.has(i))&&[...sel].every(i=>want.has(i));$('#qm').innerHTML=ok?'<span class="ok">✔ Betul!</span>':'<span class="no">✘ Salah. Jawapan: '+[...want].map(i=>`<b class="jw">${f[i].c}</b>`).join(' , ')+'</span>';$('#qaz').disabled=true;fin(ok,q.w.r,'az')}}
 }
 
+/* Hujan belon dan love bila semua soalan betul */
+function celebrate(){const d=document.createElement('div');d.className='cel';const em=['🎈','❤️','🎈','💖','🎈','💕','🎈','❤️'];
+ for(let i=0;i<46;i++){const e=document.createElement('span');e.textContent=em[i%em.length];e.style.left=(Math.random()*94)+'%';e.style.fontSize=(22+Math.random()*22)+'px';
+  e.style.animationDuration=(2.8+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*1.6)+'s';d.appendChild(e)}
+ document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
 /* Ulang perkataan lemah: soalan diulang sehingga betul */
 function reWord(k,nextIdx){const w=POOL.find(p=>p.r===k);if(!w)return;const pool=POOL.filter(p=>p.y<=S.year);
  const steps=['r2j','j2r'];let si=0;
- const done=()=>{const e=S.ws[k]=S.ws[k]||{c:0,w:0};e.c++;e.w=Math.max(0,e.w-1);save();
+ const done=()=>{const e=S.ws[k]=S.ws[k]||{c:0,w:0};celebrate();e.c++;e.w=Math.max(0,e.w-1);save();
   const rest=Object.entries(S.ws).filter(([x,v])=>v.w>0&&x!==k&&POOL.some(p=>p.r===x)).sort((a,b)=>b[1].w-a[1].w);
   const nx=rest.length?rest[0][0]:null;
   modal(`<h2>🎉 Tahniah!</h2><div class="jw big" style="text-align:center">${w.j}</div><p style="text-align:center;font-size:24px;font-weight:800;color:var(--teal)">${w.r}</p><p style="text-align:center"><span class="ok">✔ Kedua-dua soalan betul.</span>${e.w>0?` Masih ada ${e.w} kesilapan lama; ulang lagi jika mahu.`:' Perkataan ini sudah dikuasai.'}</p>
@@ -779,7 +787,7 @@ function gKilat(){const el=$('#p-main');const pool=gpool();const st={s:0,combo:0
 /* 5. Huruf Hilang */
 function gHilang(){const el=$('#p-main');const words=shuf(gpool().filter(p=>gword(p)&&[...p.j].length<=7));const st={s:0,i:0,n:10};
  el.innerHTML=gwrap('🔎 Huruf Hilang',`<p>Satu huruf Jawi telah hilang. Pilih huruf yang betul.</p><div class="row"><span>Markah: <b id="hS">0</b></span><span id="hN">1/10</span></div><div id="hA"></div>`);
- const next=()=>{if(st.i>=st.n){const nw=hsave('hilang',st.s);$('#hA').innerHTML=`<p style="text-align:center;font-size:22px">Tamat! Markah <b>${st.s}</b>/${st.n*10}${nw?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gHilang()">Main lagi</button></div>`;return}
+ const next=()=>{if(st.i>=st.n){const nw=hsave('hilang',st.s);if(st.s===st.n*10)setTimeout(celebrate,250);$('#hA').innerHTML=`<p style="text-align:center;font-size:22px">Tamat! Markah <b>${st.s}</b>/${st.n*10}${nw?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gHilang()">Main lagi</button></div>`;return}
   $('#hN').textContent=(st.i+1)+'/'+st.n;const w=words[st.i%words.length];const ch=[...w.j];const k=Math.floor(Math.random()*ch.length);const ans=ch[k];
   const others=shuf([...new Set([...ch,...LET.slice(0,28).map(l=>l[0])])].filter(c=>c!==ans)).slice(0,3);const opts=shuf([ans,...others]);
   $('#hA').innerHTML=`<p style="text-align:center;font-size:26px;font-weight:800;color:var(--teal);margin:6px">${w.r}</p>
@@ -811,7 +819,7 @@ function gRoda(){const el=$('#p-main');const words=shuf(gpool().filter(p=>gword(
   $('#rSay').onclick=()=>speakW(w);
   $('#rA').querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.v))};
  const newWord=()=>{st.w=words[st.i%words.length];st.g=new Set();st.keys=null;st.r=0;st.v=null;$('#rN').textContent='Perkataan '+(st.i+1)+'/'+st.n;$('#rV').textContent='';board()};
- const end=(why)=>{st.over=true;const nw=hsave('roda',st.s);$('#rA').innerHTML=`<p style="text-align:center;font-size:22px">${why}<br>Markah <b>${st.s}</b>${nw&&st.s>0?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gRoda()">Main lagi</button></div>`;$('#rSp').disabled=true};
+ const end=(why)=>{st.over=true;const nw=hsave('roda',st.s);if(st.i>=st.n&&st.l>0)setTimeout(celebrate,250);$('#rA').innerHTML=`<p style="text-align:center;font-size:22px">${why}<br>Markah <b>${st.s}</b>${nw&&st.s>0?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gRoda()">Main lagi</button></div>`;$('#rSp').disabled=true};
  const msg=h=>{const m=$('#rM');if(m)m.innerHTML=h};
  function pick(c){if(st.over||st.spin)return;if(st.v===null){msg('<span class="no">Putar roda dahulu! 🎡</span>');return}
   const w=st.w,cnt=[...w.j].filter(x=>x===c).length;st.g.add(c);
@@ -833,7 +841,7 @@ function gRoda(){const el=$('#p-main');const words=shuf(gpool().filter(p=>gword(
 /* 6. Dengar & Pilih */
 function gDengar(){const el=$('#p-main');const pool=gpool();const words=shuf(pool);const st={s:0,i:0,n:10};
  el.innerHTML=gwrap('🎧 Dengar & Pilih',`<p>Tekan 🔊, dengar sebutan, kemudian pilih ejaan Jawi yang betul.<br><small>Tiada bunyi? Tekan “Tunjuk Rumi”.</small></p><div class="row"><span>Markah: <b id="dS">0</b></span><span id="dN">1/10</span></div><div id="dA"></div>`);
- const next=()=>{if(st.i>=st.n){const nw=hsave('dengar',st.s);$('#dA').innerHTML=`<p style="text-align:center;font-size:22px">Tamat! Markah <b>${st.s}</b>/${st.n*10}${nw?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gDengar()">Main lagi</button></div>`;return}
+ const next=()=>{if(st.i>=st.n){const nw=hsave('dengar',st.s);if(st.s===st.n*10)setTimeout(celebrate,250);$('#dA').innerHTML=`<p style="text-align:center;font-size:22px">Tamat! Markah <b>${st.s}</b>/${st.n*10}${nw?' 🏆 rekod baharu!':''}</p><div style="text-align:center"><button class="btn" onclick="gDengar()">Main lagi</button></div>`;return}
   $('#dN').textContent=(st.i+1)+'/'+st.n;const w=words[st.i%words.length];const opts=shuf([w.j,...shuf(pool.filter(p=>p.j!==w.j&&!!p.letter===!!w.letter)).slice(0,3).map(p=>p.j)]);
   $('#dA').innerHTML=`<div style="text-align:center"><button class="btn gold" id="dP" style="font-size:22px">🔊 Dengar</button> <button class="btn alt sm" id="dR">Tunjuk Rumi</button><p id="dRm" style="font-size:26px;font-weight:800;color:var(--teal);min-height:36px"></p></div>
   <div class="opts">${opts.map(v=>`<div class="opt" data-v="${v}"><span class="jw">${v}</span></div>`).join("")}</div><p id="dM" style="text-align:center"></p>`;
