@@ -519,11 +519,11 @@ function azLesson(){const A=["ا","و","ۏ","ذ","ر","ز","د"];return `
  <h3>Contoh: pecah ikut tanda</h3>${tanda("سايور","Sayur")}${tanda("بولوه","Buluh")}
  <h3>Cuba sendiri</h3>${builderHtml()}
  <h3>Latih mata</h3><p>Tekan huruf yang bertanda <b>tolak (−)</b>: tidak menyambung ke huruf di sebelah kirinya.</p><div id="azq"></div>`}
-function azQuiz(box){const pool=POOL.filter(p=>p.y<=S.year&&forms(p.j).some((x,i,a)=>x.cut&&i<a.length-1));const w=pool[Math.floor(Math.random()*pool.length)];
-  const f=forms(w.j);const want=new Set(f.map((x,i)=>x.cut&&i<f.length-1?i:-1).filter(i=>i>=0));const sel=new Set();
-  box.innerHTML=`<div class="jw big" style="text-align:center">${w.j}</div><div style="direction:rtl;text-align:center">${f.map((x,i)=>`<div class="fcard ${i===f.length-1?'dis':''}" data-i="${i}"><span class="jw">${x.g}</span><small>${i===f.length-1?'akhir':'tekan'}</small></div>`).join("")}</div>
+function azQuiz(box){const pool=POOL.filter(p=>p.y<=S.year&&forms(p.j).some(x=>x.cut));const w=pool[Math.floor(Math.random()*pool.length)];
+  const f=forms(w.j);const want=new Set(f.map((x,i)=>x.cut?i:-1).filter(i=>i>=0));const sel=new Set();
+  box.innerHTML=`<div class="jw big" style="text-align:center">${w.j}</div><div style="direction:rtl;text-align:center">${f.map((x,i)=>`<div class="fcard" data-i="${i}"><span class="jw">${x.g}</span><small>tekan</small></div>`).join("")}</div>
   <div class="row" style="margin-top:8px"><button class="btn" id="azchk">Semak</button><button class="btn alt" id="aznext">Perkataan lain</button></div><p id="azmsg"></p>`;
-  box.querySelectorAll('.fcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(i===f.length-1)return;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('sel')});
+  box.querySelectorAll('.fcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('sel')});
   box.querySelector('#azchk').onclick=()=>{const ok=[...want].every(i=>sel.has(i))&&[...sel].every(i=>want.has(i));
     stat('az',ok,w.r);box.querySelector('#azmsg').innerHTML=ok?'<span class="ok">✔ Betul! Tahniah.</span>':`<span class="no">✘ Belum tepat.</span> Huruf Avuzarzad dalam perkataan ini ialah: ${[...want].map(i=>`<b class="jw">${f[i].c}</b>`).join(" , ")}`};
   box.querySelector('#aznext').onclick=()=>azQuiz(box)}
@@ -665,7 +665,7 @@ function pick(arr,n,not){const a=arr.filter(x=>x!==not).sort(()=>Math.random()-.
 function startQuiz(){const pool=POOL.filter(p=>p.y<=S.year);const qs=[];
   const types=S.year===1?["j2r","r2j","huruf","j2r","r2j","huruf","az","j2r","r2j","az"]:["j2r","r2j","az","j2r","r2j","huruf","j2r","r2j","az","j2r"];
   types.forEach(t=>{if(t==="huruf"){const l=LET[Math.floor(Math.random()*(S.year===1?28:37))];qs.push({t,l})}
-    else if(t==="az"){const c=pool.filter(p=>forms(p.j).some((x,i,a)=>x.cut&&i<a.length-1));qs.push({t,w:c[Math.floor(Math.random()*c.length)]})}
+    else if(t==="az"){const c=pool.filter(p=>forms(p.j).some(x=>x.cut));qs.push({t,w:c[Math.floor(Math.random()*c.length)]})}
     else qs.push({t,w:pool[Math.floor(Math.random()*pool.length)]})});
   Q={qs,i:0,score:0};drawQ()}
 function drawQ(){const el=$('#p-kuiz');const q=Q.qs[Q.i];const pool=POOL.filter(p=>p.y<=S.year);
@@ -677,10 +677,10 @@ function drawQ(){const el=$('#p-kuiz');const q=Q.qs[Q.i];const pool=POOL.filter(
     else{ans=q.l[1];key=q.l[0];const others=pick(LET.map(l=>l[1]),3,q.l[1]);opts=[q.l[1],...others].sort(()=>Math.random()-.5).map(v=>({v,h:v}));ques=`<div class="jw big" style="text-align:center">${q.l[0]}</div><p style="text-align:center"><b>Apakah nama huruf ini?</b></p>`}
     el.innerHTML=head+ques+`<div class="opts">${opts.map((o,i)=>`<div class="opt" data-v="${o.v}">${o.h}</div>`).join("")}</div></div>`;
     el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(el.dataset.lock==Q.i)return;el.dataset.lock=Q.i;const ok=b.dataset.v===ans;b.classList.add(ok?'right':'wrong');if(!ok)el.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===ans)x.classList.add('right')});fin(ok,key,q.t)})}
-  else{const f=forms(q.w.j);const want=new Set(f.map((x,i)=>x.cut&&i<f.length-1?i:-1).filter(i=>i>=0));const sel=new Set();
+  else{const f=forms(q.w.j);const want=new Set(f.map((x,i)=>x.cut?i:-1).filter(i=>i>=0));const sel=new Set();
     el.innerHTML=head+`<p><b>Tekan huruf Avuzarzad</b> (tidak menyambung ke huruf selepasnya):</p><div class="jw big" style="text-align:center">${q.w.j}</div>
-    <div style="direction:rtl;text-align:center">${f.map((x,i)=>`<div class="fcard ${i===f.length-1?'dis':''}" data-i="${i}"><span class="jw">${x.g}</span><small>${i===f.length-1?'akhir':'tekan'}</small></div>`).join("")}</div><p><button class="btn" id="qaz">Semak</button></p><p id="qm"></p></div>`;
-    el.querySelectorAll('.fcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(i===f.length-1)return;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('sel')});
+    <div style="direction:rtl;text-align:center">${f.map((x,i)=>`<div class="fcard" data-i="${i}"><span class="jw">${x.g}</span><small>tekan</small></div>`).join("")}</div><p><button class="btn" id="qaz">Semak</button></p><p id="qm"></p></div>`;
+    el.querySelectorAll('.fcard').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('sel')});
     el.querySelector('#qaz').onclick=()=>{const ok=[...want].every(i=>sel.has(i))&&[...sel].every(i=>want.has(i));$('#qm').innerHTML=ok?'<span class="ok">✔ Betul!</span>':'<span class="no">✘ Salah. Jawapan: '+[...want].map(i=>`<b class="jw">${f[i].c}</b>`).join(' , ')+'</span>';$('#qaz').disabled=true;fin(ok,q.w.r,'az')}}
 }
 
