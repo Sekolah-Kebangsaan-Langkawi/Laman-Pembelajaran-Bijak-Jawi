@@ -244,6 +244,7 @@ const W22=W(2,"2.2",["bé.za","ré.la","bé.lon","bé.ca","bé.la","sé.wa","dé
 const W23=W(2,"2.3",["a.pi","a.bu","a.sing","a.rang","en.tah","e.mas","em.pat","e.mak","é.sok","i.bu","i.tik","in.sang","in.tai","o.tak","o.pah","o.bor","o.rang","u.sik","u.pah","u.lat","u.dang","om.bak","un.tung","u.lang"]);
 const W31=W(3,"3.1",["ka.sut","ta.kut","né.nék","ki.sah","mé.rah","ka.mar","mam.pat","ba.lak","co.rak","ka.kak","ka.tak","ma.kan","su.kan","ca.kap","ku.rang","kli.nik","ba.kar","tang.kap","se.mak"]);
 const W32=W(3,"3.2",["ta.pak","tang.kap","lem.par","sam.par","la.pan","ser.kap","pa.pan","ra.kam","se.rang","ga.rang","rang.kap","ka.sar","ba.lak","co.rak","la.dang"]);
+const W34=W(3,"3.4",["su.ka","sa.ka","bu.ka","lu.ka","du.ka","mo.ga","ja.ga","sa.ga","ju.ga"]);
 const W33=W(3,"3.3",["nya.muk","bu.nga","khé.mah","gha.'ib","syér","ha.nyir","ngi.lu","syam.pu","ku.nyah","wa.ngi"]);
 const W41=W(4,"4.1",["hai.ran","su.rau","am.boi","pan.tai","pu.lau","ke.dai","su.ngai","pan.dai","lan.dai","gu.rau","ka.loi","tam.poi","ba.kau","pe.tai","mi.sai","ra.mai"]);
 const W42d=W(4,"4.2",["ca.ra","da.ra","da.da","la.da","ka.la","ba.la","ha.wa","ba.wa","sa.wa"]);
@@ -297,7 +298,11 @@ const UNITS={
   {k:"words",w:W32}]},
  {id:"3.3",t:"Hukum Digraf",d:"Dua huruf Rumi, satu huruf Jawi",b:[
   {k:"p",x:["<b>Digraf</b> ialah gabungan <b>dua huruf konsonan berturut-turut dalam tulisan Rumi</b> yang menghasilkan <b>satu bunyi</b> dan diwakili oleh <b>satu huruf Jawi</b>. Ada <b>5</b> digraf: ny, ng, kh, gh, sy."]},
-  {k:"digraf"},{k:"words",w:W33}]}
+  {k:"digraf"},{k:"words",w:W33}]},
+ {id:"3.4",t:"Hukum ك dan ݢ di hujung perkataan",d:"Suku kata akhir ka dan ga: tidak perlu alif",b:[
+  {k:"p",x:["Bagi perkataan yang suku kata akhirnya <b>ka</b> atau <b>ga</b>, huruf <b>alif tidak perlu ditulis</b> di belakang <b>ك</b> atau <b>ݢ</b>.","Contoh: suka = <b>سوك</b> · saka = <b>ساك</b> · buka = <b>بوك</b> · moga = <b>موݢ</b> · jaga = <b>جاݢ</b> · saga = <b>ساݢ</b>."]},
+  {k:"tip",x:"<b>Ingat:</b> hukum ini hanya untuk suku kata akhir <b>ka</b> dan <b>ga</b>. Jika berakhir <b>ku</b> atau <b>gu</b>, huruf <b>و</b> tetap ditulis, contohnya <b>suku</b> = <span class='jw'>سوكو</span>."},
+  {k:"words",w:W34}]}
 ],
 4:[
  {id:"4.1",t:"Hukum Diftong",d:"ai, au, oi",b:[
@@ -328,7 +333,7 @@ const UNITS={
   {k:"words",w:RANGKAI}]},
  {id:"6.2",t:"Menulis Ayat",d:"Gabungan semua hukum",b:[{k:"sent",s:SENT}]},
  {id:"6.3",t:"Ulang Kaji & Cabaran",d:"Semak semua hukum",b:[
-  {k:"p",x:["Ulang kaji hukum: Avuzarzad · E-pepet · E-taling · Vokal awal · K · KVK · Digraf · Diftong · Derlung/KT12 · Wa ekasuku · Gugurkan alif · Tradisi · Rangkai kata.","Selesaikan kuiz Tahun 6 dengan markah 8/10 ke atas untuk menjadi <b>Juara Jawi</b>!"]},
+  {k:"p",x:["Ulang kaji hukum: Avuzarzad · E-pepet · E-taling · Vokal awal · K · K/G akhir · KVK · Digraf · Diftong · Derlung/KT12 · Wa ekasuku · Gugurkan alif · Tradisi · Rangkai kata.","Selesaikan kuiz Tahun 6 dengan markah 8/10 ke atas untuk menjadi <b>Juara Jawi</b>!"]},
   {k:"hukumref"}]}
 ]};
 
@@ -398,6 +403,7 @@ const HNOTA={
 "E-pepet":["E-pepet di <b>tengah</b> suku kata <b>tidak ditulis</b> (dibuang). Contoh bunyi: beli, besi.","E-pepet di <b>awal</b> perkataan ditulis <b>ا</b>. Contoh: emak = <span class='jw'>امق</span>."],
 "E-taling":["E-taling ditulis dengan huruf <b>ي</b> dalam Jawi. Di awal perkataan: <b>اي</b>.","Ikut <b>bunyi sebutan</b> untuk membezakan e-pepet dan e-taling."],
 "Vokal awal":["Huruf vokal di <b>awal perkataan</b> mesti didahului <b>alif (ا)</b>.","<b>Kecuali</b> vokal a dan e-pepet."],
+"Hukum ك dan ݢ akhir":["Suku kata akhir <b>ka</b> atau <b>ga</b>: alif <b>tidak ditulis</b> selepas ك atau ݢ.","suka = <b>سوك</b> · saka = <b>ساك</b> · buka = <b>بوك</b> · moga = <b>موݢ</b> · jaga = <b>جاݢ</b> · saga = <b>ساݢ</b>.","Berakhir ku atau gu: و tetap ditulis, contohnya suku = <b>سوكو</b>."],
 "Hukum K":["Bagi kata Melayu: K di awal suku kata = <b>ك</b>. K di akhir suku kata = <b>ق</b>.","Potong suku kata dahulu, kemudian tentukan kedudukan k."],
 "KVK":["Vokal <b>a</b> di antara dua konsonan dalam satu suku kata tertutup (KVK) hendaklah <b>dibuang</b>. Kecuali jika berlaku <b>homograf</b> (lentik <span class='jw'>لنتيق</span> / lantik <span class='jw'>لانتيق</span>) dan perkataan satu suku kata bermula <b>wau</b> (<span class='jw'>واڠ</span>) serta <b>dan</b> (<span class='jw'>دان</span>).","Vokal a <b>dikekalkan</b> apabila huruf selepasnya vokal (ra·mai = <span class='jw'>راماي</span>)."],
 "Digraf":["Dua huruf konsonan Rumi yang menghasilkan <b>satu bunyi</b> dan diwakili <b>satu huruf Jawi</b>.","Ada 5: <b>ny, ng, kh, gh, sy</b>."],
@@ -659,6 +665,7 @@ const kpool=()=>{const sel=QU>=0&&kunits().find(x=>x[0]===QU);return sel?sel[2]:
 const findW=k=>{let w=POOL.find(p=>p.r===k);if(w)return w;for(const y in GLOS)for(const g of GLOS[y])for(const a of g[1])if(a[0]===k)return kword(a);return null};
 let Q=null;
 function rKuiz(){const el=$('#p-kuiz');
+  if(Q&&Q.y!==S.year){Q=null;QU=-1}
   if(Q&&Q.i<Q.qs.length){drawQ();return}
   if(Q&&Q.i>=Q.qs.length){const pct=Q.score/Q.qs.length;if(Q.score===Q.qs.length&&!Q.cel){Q.cel=1;setTimeout(celebrate,250)}
     el.innerHTML=`<div class="card" style="text-align:center"><h2>Tamat!</h2><div class="stars">${pct>=.8?'🏆':pct>=.5?'👍':'💪'}</div><div class="big" style="font-size:48px;font-weight:800;color:var(--teal)">${Q.score}/${Q.qs.length}</div>
@@ -686,7 +693,7 @@ function startQuiz(){const pool=kpool();if(pool.length<2){toast('Tiada perkataan
   types.forEach(t=>{if(t==="huruf"){const l=LET[Math.floor(Math.random()*28)];qs.push({t,l})}
     else if(t==="az"){const c=pool.filter(p=>forms(p.j).some((x,i,a)=>x.cut&&i<a.length));qs.push({t,w:(c.length?c:pool)[Math.floor(Math.random()*(c.length||pool.length))]})}
     else qs.push({t,w:take()})});
-  Q={qs,i:0,score:0};drawQ()}
+  Q={qs,i:0,score:0,y:S.year};drawQ()}
 function drawQ(){const el=$('#p-kuiz');const q=Q.qs[Q.i];const pool=kyear();
   const head=`<div class="card"><small>Soalan ${Q.i+1}/${Q.qs.length} · ${QN[q.t]}</small><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>`;
   const fin=(ok,key,type)=>{stat(type,ok,key);if(ok)Q.score++;setTimeout(()=>{Q.i++;if(Q.i>=Q.qs.length){S.quiz.push({d:Date.now(),y:S.year,s:Q.score,n:Q.qs.length});S.quiz=S.quiz.slice(-60);save()}rKuiz()},ok?700:1600)};
