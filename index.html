@@ -439,18 +439,17 @@ function dskpUnits0(y){
     U(1,"Kata pinjaman bahasa Arab","Ejaan asal atau ejaan Melayu",[P("Kata serapan Arab dieja mengikut <b>ejaan asal</b> atau ejaan Melayu."),{k:"pin",t:"ar"}]),
     U(2,"Kata pinjaman bahasa Inggeris","Mengikut kaedah ejaan Jawi",[P("Kata Inggeris dieja mengikut <b>bunyi</b> dengan huruf Jawi."),{k:"pin",t:"en"}]),
     U(3,"Perkataan berimbuhan lanjutan","Pengukuhan imbuhan dalam ayat",[P("Ulang kaji awalan, akhiran dan apitan dalam ayat dan petikan."),WL(IMB_AW.slice(0,4).concat(IMB_AK.slice(0,2),IMB_AP.slice(0,2))),{k:"sent",s:SENT.slice(2,7)}]),
-    U(4,"Pengenalan seni khat","Khat Nasakh: salin huruf dan kalimah",[{k:"khat"}]),
-    U(5,"Perkataan tradisi","24 perkataan yang perlu dihafal",[P("Perkataan tradisi <b>tidak mengikut hukum ejaan</b> yang lazim. Murid perlu <b>menghafal</b> ejaannya."),WL(T_trad)])];
+    U(4,"Perkataan tradisi","24 perkataan yang perlu dihafal",[P("Perkataan tradisi <b>tidak mengikut hukum ejaan</b> yang lazim. Murid perlu <b>menghafal</b> ejaannya."),WL(T_trad)])];
   if(y===5)return [
     U(1,"Tanda baca dalam tulisan Jawi","Noktah, koma, soal, seru, pengikat kata",[{k:"tip",x:BACA.replace(/^<div class="tip">|<\/div>$/g,"")},{k:"sent",s:SENT.slice(0,5)}]),
     U(2,"Kata ganda","Penuh, berimbuhan, berentak",[P("Angka <b class=\"jw\">٢</b> menandakan perkataan diulang. <b>Kata ganda berentak</b> ditulis dengan sempang."),WL(GANDA)]),
     U(3,"Teks pelbagai tema","Membaca, memahami dan menulis karangan pendek",[{k:"teks",lv:3}]),
-    U(4,"Seni khat","Khat Nasakh dan Riq'ah",[{k:"khat"}])];
+    U(4,"Seni khat","Khat Nasakh (Buku Teks Unit 3 Seni Khat Warisan Bangsa)",[{k:"khat",f:"n"}])];
   return [
     U(1,"Akronim dan kata singkatan","Nama khas, jabatan, organisasi",[P("<b>Akronim</b> terbentuk daripada gabungan huruf pertama atau suku kata beberapa perkataan, boleh diujarkan sebagai satu perkataan dan dieja berdasarkan bunyi sebutan."),WL(AKRO),P("<b>Singkatan</b> terbentuk daripada kata yang disingkatkan. Ia dieja menggunakan padanan nama huruf Rumi dalam Jawi dan diletakkan titik selepas setiap padanan huruf. Disebut huruf demi huruf."),WL(SINGK),P("Padanan nama huruf Rumi dalam Jawi:"),WL(HRF_RUMI)]),
     U(2,"Hukum-hukum ejaan Jawi","Hamzah, derlung, ka-ga, tradisi",[{k:"vawal"},{k:"digraf"},{k:"derlung"},{k:"hukumref"},WL(W54)]),
     U(3,"Penulisan teks lanjutan","Surat, dialog, laporan",[{k:"teks",lv:3},{k:"sent",s:SENT}]),
-    U(4,"Seni khat","Karya mudah Khat Riq'ah",[{k:"khat"}])];
+    U(4,"Seni khat","Khat Riq'ah (Buku Teks Pelajaran 6)",[{k:"khat",f:"r"}])];
 }
 const dskpUnits=dskpUnits0;
 const DSKP={};[1,2,3,4,5,6].forEach(y=>DSKP[y]=dskpUnits(y));
@@ -589,9 +588,10 @@ function blockHtml(b){switch(b.k){case"p":return `<ul class="p">${b.x.map(i=>`<l
  case"teks":return TEKS.filter(x=>x.lv<=b.lv).map(x=>`<div class="card" style="background:var(--soft)"><h3>${x.t}</h3>${sentCards(x.s)}</div>`).join("");
  case"pin":return `<div id="pin${b.t}">${pinInner(b.t)}</div>`;
  case"rkn":return `<div id="rkbox">${rkInner()}</div>`;
- case"khat":return `<div class="tip"><b>Khat Nasakh</b>: tulisan yang jelas dan mudah dibaca. Ia digunakan untuk buku dan tulisan rasmi.<br><b>Khat Riq'ah</b>: tulisan yang ringkas dan laju. Ia sesuai untuk tulisan harian.</div>
-   <table class="t"><tr><th>Perkataan</th><th>Nasakh</th><th>Riq'ah</th></tr>${[["Allah","الله"],["masjid","مسجد"],["buku","بوكو"],["sekolah","سكوله"],["Islam","إسلام"],["guru","ݢورو"]].map(w=>`<tr><td><small>${w[0]}</small></td><td class="jw" style="font-size:calc(34px*var(--jw))">${w[1]}</td><td class="jr" style="font-size:calc(36px*var(--jw))">${w[1]}</td></tr>`).join("")}</table>
-   <div class="row" style="margin-top:8px"><button class="btn alt sm" onclick="openTrace('مسجد','masjid','n')">✍️ Surih Nasakh</button><button class="btn alt sm" onclick="openTrace('مسجد','masjid','r')">✍️ Surih Riq'ah</button></div>`;
+ case"khat":{const f=b.f||(S.year===6?"r":"n"),nm=f==="r"?"Riq'ah":"Nasakh",ex=[["Allah","الله"],["masjid","مسجد"],["khat","خط"],["huruf","حروف"],["Islam","إسلام"],["guru","ݢورو"]];
+   return `<div class="tip">${f==="r"?"<b>Khat Riq'ah</b>: tulisan yang ringkas dan laju. Ia sesuai untuk tulisan harian.":"<b>Khat Nasakh</b>: tulisan yang jelas dan mudah dibaca. Ia digunakan untuk buku dan tulisan rasmi."}</div>
+   <table class="t"><tr><th>Perkataan</th><th>${nm}</th></tr>${ex.map(w=>`<tr><td><small>${w[0]}</small></td><td class="${f==="r"?"jr":"jw"}" style="font-size:calc(34px*var(--jw))">${w[1]}</td></tr>`).join("")}</table>
+   <div class="row" style="margin-top:8px"><button class="btn alt sm" onclick="openTrace('مسجد','masjid','${f}')">✍️ Surih Khat ${nm}</button></div>`}
  case"hukumref":return `<div class="grid">${Object.keys(HNOTA).map(x=>`<div class="lt" style="cursor:pointer" onclick="hukumNota('${x}')"><small style="padding:14px 2px">${x}</small></div>`).join("")}</div><div id="hnota" class="card" style="display:none;margin-top:12px"></div>`;
  }return""}
 function afterBlocks(){bState=[];drawB();const q=$('#azq');if(q)azQuiz(q)}
@@ -599,16 +599,30 @@ function finishUnit(id){S.done[id]=1;save();rBelajar()}
 
 /* ---------- Surih ---------- */
 let TR=null; // {text,label,guide}
-function openTrace(text,label,font){TR={text,label,guide:TR?TR.guide:1,font:font||(TR&&TR.font)||'n'};closeM();go('surih')}
+function openTrace(text,label,font){TR={text,label,guide:TR?TR.guide:1,font:font||(TR&&TR.font)||'n',y:S.year};closeM();go('surih')}
+const KHATW={5:H([["khat","خط"],["Nasakh","نسخ"],["huruf","حروف"],["kertas","كرتاس"],["pen","ڤين"],["Allah","الله"],["masjid","مسجد"],["Islam","إسلام"]]),
+ 6:H([["khat Riq'ah","خط رقعة"],["seni khat","سني خط"],["bismillah","بسم الله الرحمن الرحيم"],["Allah","الله"],["masjid","مسجد"],["Islam","إسلام"]])};
+const SURIH_T={1:["Surih Huruf & Suku Kata Tahun 1","DSKP 7.1 Huruf Jawi tunggal · suku kata · perkataan mudah"],
+ 2:["Surih Perkataan Tahun 2","DSKP 7.2 Perkataan 3 dan 4 suku kata · rangkai kata"],
+ 3:["Surih Perkataan Berimbuhan Tahun 3","DSKP 7.3 Awalan, akhiran dan apitan"],
+ 4:["Surih Kata Pinjaman Tahun 4","DSKP 7.4 Kata pinjaman Arab dan Inggeris · perkataan tradisi"],
+ 5:["Surih Khat Nasakh Tahun 5","DSKP 7.4 Mengenal dan menulis Khat Nasakh · Unit 3 Seni Khat Warisan Bangsa"],
+ 6:["Surih Khat Riq'ah Tahun 6","DSKP 7.4 Mengenal dan menulis Khat Riq'ah · Pelajaran 6 Indahnya Seni Khat Riq'ah"]};
 function rSurih(){const el=$('#p-surih');
-  const words=POOL.filter(p=>p.y===S.year);
-  if(!TR)TR={text:"ب",label:"Huruf Ba",guide:1,font:"n"};if(!TR.font)TR.font="n";
-  el.innerHTML=`<div class="card"><h2>Surih Huruf & Perkataan</h2>
+  const khatY=S.year>=5;
+  const words=khatY?KHATW[S.year]:POOL.filter(p=>p.y===S.year);
+  if(!TR)TR={text:"ب",label:"Huruf Ba",guide:1,font:"n"};
+  TR.font=S.year===6?"r":"n";
+  if(TR.y!==S.year){TR.y=S.year;if(S.year!==1&&words.length){TR.text=words[0].j;TR.label=words[0].r}}
+  if(TR.text.length>1&&!words.some(w=>w.j===TR.text)&&words.length){TR.text=words[0].j;TR.label=words[0].r}
+  const showL=S.year===1||khatY||TR.text.length===1;
+  const ST=SURIH_T[S.year];
+  el.innerHTML=`<div class="card"><h2>${ST[0]}</h2><p><small>${ST[1]}</small></p>
   <div class="tip">Tulis dari <b>kanan ke kiri</b>. Tulis badan huruf dahulu, <b>titik ditulis kemudian</b>. Tekan <b>“Lihat arah tulis”</b> untuk melihat arahnya.</div>
-  <b>Huruf</b><div class="chips">${LET.map(l=>`<div class="chip ${TR.text===l[0]?'on':''} ${S.trace[l[0]]>=2?'got':''}" data-t="${l[0]}" data-l="Huruf ${l[1]}"><span class="jw">${l[0]}</span></div>`).join("")}</div>
-  <b>Bentuk (huruf ${TR.text.length===1?TR.text:''})</b><div class="chips">${TR.text.length===1&&LMAP[TR.text]&&LMAP[TR.text][3]?["awal","tengah","akhir"].map(f=>`<div class="chip" data-t="${formGlyph(TR.text,f)}" data-l="${LMAP[TR.text][1]} ${f}"><span class="jw">${formGlyph(TR.text,f)}</span>${f}</div>`).join(""):'<small>Pilih huruf yang bersambung untuk bentuk awal/tengah/akhir</small>'}</div>
-  <b>Perkataan Tahun ${S.year}</b><div class="chips">${words.map(w=>`<div class="chip ${TR.text===w.j?'on':''} ${S.trace[w.j]>=2?'got':''}" data-t="${w.j}" data-l="${w.r}"><span class="jw">${w.j}</span>${w.r}</div>`).join("")}</div></div>
-  <div class="card"><h3>${TR.label}</h3><div class="seg"><button class="${TR.font==='n'?'on':''}" onclick="TR.font='n';rSurih()">Khat Nasakh</button><button class="${TR.font==='r'?'on':''}" onclick="TR.font='r';rSurih()">Khat Riq'ah</button></div><div class="cv" id="cv"><canvas id="cg"></canvas><canvas id="cd"></canvas></div>
+  ${showL?`<b>Huruf</b>`:""}<div class="chips">${!showL?"":LET.map(l=>`<div class="chip ${TR.text===l[0]?'on':''} ${S.trace[l[0]]>=2?'got':''}" data-t="${l[0]}" data-l="Huruf ${l[1]}"><span class="jw">${l[0]}</span></div>`).join("")}</div>
+  ${showL?`<b>Bentuk (huruf ${TR.text.length===1?TR.text:''})</b>`:''}<div class="chips">${!showL?'':TR.text.length===1&&LMAP[TR.text]&&LMAP[TR.text][3]?["awal","tengah","akhir"].map(f=>`<div class="chip" data-t="${formGlyph(TR.text,f)}" data-l="${LMAP[TR.text][1]} ${f}"><span class="jw">${formGlyph(TR.text,f)}</span>${f}</div>`).join(""):'<small>Pilih huruf yang bersambung untuk bentuk awal/tengah/akhir</small>'}</div>
+  <b>${khatY?"Perkataan khat":"Perkataan Tahun "+S.year}</b><div class="chips">${words.map(w=>`<div class="chip ${TR.text===w.j?'on':''} ${S.trace[w.j]>=2?'got':''}" data-t="${w.j}" data-l="${w.r}"><span class="jw">${w.j}</span>${w.r}</div>`).join("")}</div></div>
+  <div class="card"><h3>${TR.label}</h3><div class="seg"><button class="on" style="cursor:default">${khatY?(S.year===6?"Khat Riq'ah":"Khat Nasakh"):"Tulisan Jawi"}</button></div><div class="cv" id="cv"><canvas id="cg"></canvas><canvas id="cd"></canvas></div>
   <div class="row" style="margin-top:8px"><button class="btn alt sm" id="tdemo">▶ Lihat arah tulis</button><button class="btn alt sm" id="tclr">🧽 Padam</button>
   <button class="btn alt sm" id="tgd">Panduan: ${["tiada","jelas","pudar"][TR.guide===0?0:TR.guide]}</button><button class="btn gold" id="tchk">✔ Semak</button></div>
   <div class="row" style="margin-top:8px"><button class="btn alt" id="tprev">◀ Sebelumnya</button><button class="btn" id="tnext">Seterusnya ▶</button></div>
