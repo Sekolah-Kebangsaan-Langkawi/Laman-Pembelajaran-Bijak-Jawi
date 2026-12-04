@@ -236,7 +236,7 @@ const TD={};TRAD.forEach(a=>TD[a[0].toLowerCase()]=a[1]);
 const T_trad=TRAD.map(a=>{const o={r:a[0],j:a[1],y:5,u:"5.3",trad:1};POOL.push(o);return o});
 const jword=t=>{const k=plain(t).toLowerCase();return TD[k]||eja(t).j};
 const jphrase=s=>s.split(" ").map(jword).join(" ").replace(/(^| )([كد]) (?=[\u0621-\u06FF])/g,"$1$2");
-const PH=(y,u,arr)=>arr.map(a=>({r:a[0],j:jphrase(a[1])}));
+const PH=(y,u,arr)=>arr.map(a=>({r:a[0],j:jphrase(a[1]),m:a[1]}));
 
 const W11=W(1,"1.4",["lu.pa","bu.ku","i.bu","na.si","to.pi","ro.ti","ku.da","bo.la","ba.ju","bu.nga","ka.ki","su.su"]);
 const W21=W(2,"2.1",["be.ri","per.li","he.lang","lem.but","me.la.ti","be.ri.ta","be.li","be.si","je.mu","se.ri","cer.mat","le.su","le.tih","hen.ti","me.na.ri"]);
@@ -514,12 +514,40 @@ function showLetter(c){const l=LMAP[c];S.ls[c]=(S.ls[c]||0)+1;save();sayLetter(c
   <p>${l[3]?'<span class="ok">✔ Bersambung ke huruf selepasnya.</span>':'<span class="no">✘ Tidak bersambung ke huruf selepasnya (kumpulan Avuzarzad / huruf khas).</span>'}</p>
   <div class="row"><button class="btn gold" onclick="sayLetter('${c}')">🔊 Dengar huruf</button><button class="btn" onclick="closeM();openTrace('${c}','Huruf ${l[1]}')">✍️ Surih huruf ini</button></div>`)}
 const jfs=j=>{const n=[...j].length;return n>7?` style="font-size:calc(${Math.max(18,Math.floor(300/n))}px*var(--jw));white-space:nowrap"`:''};
-function wordCards(arr){return `<div class="words">${arr.map(w=>`<div class="w"><div class="jw"${jfs(w.j)}>${w.j}</div><div class="r">${w.r}</div><div class="acts">
+const SYLCOL=["#dc2626","#2563eb","#16a34a","#d97706","#9333ea","#0891b2"];
+const DOTM={berjalan:"ber.ja.lan",bermain:"ber.ma.in",belajar:"be.la.jar",terjatuh:"ter.ja.tuh",membaca:"mem.ba.ca",dimakan:"di.ma.kan",menulis:"me.nu.lis",sebuah:"se.bu.ah",makanan:"ma.ka.nan",minuman:"mi.nu.man",tulisan:"tu.li.san",pelajaran:"pe.la.ja.ran",kebaikan:"ke.bai.kan",perjalanan:"per.ja.la.nan",kemerdekaan:"ke.mer.de.ka.an",pertandingan:"per.tan.ding.an"};
+function autoSyl(w){const t=w.toLowerCase().replace(/'/g,"");const tk=[];let i=0;
+  while(i<t.length){const d=t.slice(i,i+2);if(["ng","ny","sy","kh","gh"].includes(d)){tk.push({c:1,s:d});i+=2}
+    else if(["ai","au","oi"].includes(d)&&(i+2>=t.length||!/[aeiou]/.test(t[i+2]))){tk.push({c:0,s:d});i+=2}
+    else if(/[aeiou]/.test(t[i])){tk.push({c:0,s:t[i]});i++}else{tk.push({c:1,s:t[i]});i++}}
+  const nuc=tk.map((x,k)=>x.c?-1:k).filter(k=>k>=0);if(nuc.length<2)return t;
+  const cut=[];for(let n=0;n<nuc.length-1;n++){const a=nuc[n],b=nuc[n+1],k=b-a-1;cut.push(k===0?b:k===1?b-1:a+2)}
+  let out="",last=0;cut.forEach(c=>{out+=tk.slice(last,c).map(x=>x.s).join("")+".";last=c});out+=tk.slice(last).map(x=>x.s).join("");return out}
+/* Jajarkan suku kata Rumi pada ejaan Jawi sedia ada: kembalikan potongan Jawi atau null */
+function alignJ(m,j){let e;try{e=eja(m)}catch(x){return null}
+  const sy=e.syl.map(s=>s.it.filter(x=>!x.drop)),pos0=[];let pos=0;
+  for(let k=0;k<sy.length;k++){const it=sy[k],cons=it.filter(x=>x.k==='kons');
+    if(!cons.length){if(k===0){pos0.push(0);continue}return null}
+    let first=-1;for(const c of cons){const q=j.indexOf(c.c,pos);if(q<0)return null;if(first<0)first=q;pos=q+1}
+    const lead=it.findIndex(x=>x.k==='kons');pos0.push(k===0?0:first-lead)}
+  for(let k=1;k<pos0.length;k++)if(pos0[k]<=pos0[k-1])return null;
+  return pos0.map((st,k)=>j.slice(st,k+1<pos0.length?pos0[k+1]:j.length))}
+function sylColor(w){if(S.year!==2&&S.year!==3)return null;if(w.trad||w.letter)return null;
+  const words=w.r.split(" "),jw=w.j.split(" ");
+  const dots=w.m?w.m.split(" "):words.map(x=>DOTM[x.toLowerCase()]||autoSyl(x));
+  if(dots.length!==words.length)return null;
+  let ci=0;const rH=[],jH=[];let jok=jw.length===words.length;
+  dots.forEach((m,wi)=>{const sy=m.split(".");
+    rH.push(sy.map((x,k)=>`<span style="color:${SYLCOL[(ci+k)%6]}">${x.replace(/'/g,"").replace(/é/g,"e")}</span>`).join('<span style="color:#9ca3af">·</span>'));
+    const pcs=jok?alignJ(m,jw[wi]):null;if(!pcs||pcs.length!==sy.length)jok=false;else jH.push(pcs.map((pc,k)=>`<span style="color:${SYLCOL[(ci+k)%6]}">${pc}</span>`).join(""));
+    ci+=sy.length});
+  return{r:rH.join(" "),j:jok?jH.join(" "):null}}
+function wordCards(arr){const SC=arr.map(sylColor),any=SC.some(x=>x);return (any?`<p><small>🎨 Setiap <b>suku kata</b> diwarnakan berbeza. Titik <b>·</b> memisahkan suku kata.</small></p>`:'')+`<div class="words">${arr.map((w,wi)=>`<div class="w"><div class="jw"${jfs(w.j)}>${SC[wi]&&SC[wi].j?SC[wi].j:w.j}</div><div class="r">${SC[wi]?SC[wi].r:w.r}</div><div class="acts">
   <button class="btn sm alt" onclick="openTrace('${w.j}','${w.r}')">✍️</button><button class="btn sm alt" onclick="say('${w.r}')">🔊</button>
   <button class="btn sm alt" onclick="breakWord('${w.j}','${w.r}')">🔍</button></div></div>`).join("")}</div>`}
 function breakWord(j,r){const p=POOL.find(x=>x.j===j&&x.r===r);const f=forms(j);
   let body="";
-  if(p&&p.e){body=`<p><b>Potong suku kata</b> dan tulis dari kanan ke kiri:</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl">${p.e.syl.map((s,si)=>`<div style="border:2px solid var(--teal);border-radius:12px;padding:4px 8px;text-align:center;direction:ltr;background:#f0fdfa"><b style="color:var(--teal)">${s.r.replace(/'/g,'').replace(/é/g,'e')}</b><div style="direction:rtl;margin-top:2px">${s.it.map(x=>x.drop?`<span class="fcard" style="cursor:default;border-color:var(--red);min-width:40px;padding:0 4px"><span class="jw" style="color:var(--red);text-decoration:line-through">${x.k==='buang'?'ا':''}</span><small style="color:var(--red)">buang</small></span>`:`<span class="fcard ${x.c==='ق'||x.c==='ك'?'sel':''}" style="cursor:default;min-width:40px;padding:0 4px"><span class="jw" style="font-size:calc(34px*var(--jw))">${x.c}</span></span>`).join("")}</div>
+  if(p&&p.e){body=`<p><b>Potong suku kata</b> dan tulis dari kanan ke kiri:</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl">${p.e.syl.map((s,si)=>`<div style="border:3px solid ${SYLCOL[si%6]};border-radius:12px;padding:4px 8px;text-align:center;direction:ltr;background:#fff"><b style="color:${SYLCOL[si%6]}">${s.r.replace(/'/g,'').replace(/é/g,'e')}</b><div style="direction:rtl;margin-top:2px">${s.it.map(x=>x.drop?`<span class="fcard" style="cursor:default;border-color:var(--red);min-width:40px;padding:0 4px"><span class="jw" style="color:var(--red);text-decoration:line-through">${x.k==='buang'?'ا':''}</span><small style="color:var(--red)">buang</small></span>`:`<span class="fcard ${x.c==='ق'||x.c==='ك'?'sel':''}" style="cursor:default;min-width:40px;padding:0 4px"><span class="jw" style="font-size:calc(34px*var(--jw))">${x.c}</span></span>`).join("")}</div>
       <small>${[...new Set(s.it.map(x=>x.why).filter(Boolean))].join(" · ")}</small></div>`).join("")}</div>`}
   else if(p&&p.trad){body=`<div class="tip">Perkataan tradisi: tidak mengikut hukum. Hafal ejaannya.</div>`}
   modal(`<h2>${r}</h2><div class="jw big" style="text-align:center">${j}</div>${body}
