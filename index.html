@@ -139,6 +139,7 @@ nav button.on{color:#be185d}nav button.on span{transform:translateY(-4px) scale(
 </header>
 <main>
   <section class="page on" id="p-belajar"></section>
+  <section class="page" id="p-asas"></section>
   <section class="page" id="p-surih"></section>
   <section class="page" id="p-petikan"></section>
   <section class="page" id="p-glosari"></section>
@@ -489,8 +490,64 @@ function sayLong(t,btn){if(!window.speechSynthesis){alert('Peranti ini tidak men
  setTimeout(next,120)}
 function toast(m){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;background:#4c1d95;color:#fff;padding:10px 14px;border-radius:14px;z-index:99;font-weight:600;text-align:center;box-shadow:0 4px 0 #2e1065;display:none';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',3500)}
 
+/* ---------- Modul Asas (murid pemulihan) ---------- */
+const ASAS=[["Kenal Huruf", "Sebut nama huruf, kemudian surih ikut nombor.", "LET"], ["Suku Kata", "Baca dan surih dari kanan ke kiri.", [["با", "ba"], ["بو", "bu"], ["بي", "bi"], ["تا", "ta"], ["تو", "tu"], ["تي", "ti"], ["سا", "sa"], ["سو", "su"], ["سي", "si"], ["ما", "ma"], ["مو", "mu"], ["مي", "mi"], ["كا", "ka"], ["كو", "ku"], ["كي", "ki"]]], ["Avuzarzad", "ا و ۏ ذ ر ز د tidak bersambung dengan huruf selepasnya.", [["لا", "la"], ["دا", "da"], ["را", "ra"], ["زو", "zu"], ["بوكو", "buku"], ["سودو", "sudu"]]], ["E-Pepet", "Bunyi e pepet tidak ditulis.", [["بلي", "beli"], ["بسي", "besi"], ["ݢلي", "geli"], ["سري", "seri"], ["لسو", "lesu"], ["بري", "beri"]]], ["E-Taling", "Bunyi e taling ditulis dengan ي.", [["بيذا", "beza"], ["ريلا", "rela"], ["سيوا", "sewa"], ["ميجا", "meja"], ["ديسا", "desa"], ["بيلا", "bela"]]], ["KVK", "Alif di tengah suku kata tertutup dibuang.", [["تاڤق", "tapak"], ["باسه", "basah"], ["كاسر", "kasar"], ["سيلڤ", "silap"], ["سمڤن", "sampan"], ["تڠكڤ", "tangkap"]]], ["Huruf K", "K di awal suku kata: ك. K di akhir suku kata: ق.", [["كاسوت", "kasut"], ["تاكوت", "takut"], ["ساكيت", "sakit"], ["كيق", "kek"], ["كاكق", "kakak"], ["نينيق", "nenek"]]], ["Vokal Awal Suku Kata", "Huruf vokal di awal perkataan bermula dengan alif (e pepet: alif sahaja).", [["اڤي", "api"], ["ايبو", "ibu"], ["اوبي", "ubi"], ["ايكور", "ekor"], ["امق", "emak"], ["اورڠ", "orang"]]], ["Digraf", "ny = ڽ, ng = ڠ, kh = خ, gh = غ, sy = ش", [["اوڠو", "ungu"], ["بوڠا", "bunga"], ["ڽاڽي", "nyanyi"], ["ڽاموق", "nyamuk"], ["خيمه", "khemah"], ["شير", "syer"]]], ["Derlung (KT5)", "Bunyi a-a: jika huruf ketiga د ر ل و ڠ, alif akhir dikekalkan.", [["چارا", "cara"], ["دادا", "dada"], ["لادا", "lada"], ["بالا", "bala"], ["سارا", "sara"], ["باوا", "bawa"]]], ["KT12", "Bunyi a-a: jika huruf ketiga ب ت ڤ س ݢ ن ڽ چ ي ك ج م, alif akhir dibuang.", [["مات", "mata"], ["كات", "kata"], ["باڤ", "bapa"], ["ساي", "saya"], ["ماس", "masa"], ["هاب", "haba"]]], ["Diftong", "ai = اي, au = او, oi = وي. Kedua-dua huruf dikekalkan.", [["ڤولاو", "pulau"], ["سوراو", "surau"], ["ڤنتاي", "pantai"], ["ڤنداي", "pandai"], ["كداي", "kedai"], ["امبوي", "amboi"]]], ["Wa Ekasuku", "Perkataan satu suku kata bermula wa: alif dikekalkan.", [["واد", "wad"], ["واه", "wah"], ["وات", "wat"], ["واڠ", "wang"], ["واو", "wau"], ["واي", "wai"]]], ["Gugurkan Alif Suku Kata Pertama", "Dalam perkataan ini, alif pada suku kata pertama dibuang.", [["بهاس", "bahasa"], ["بهاي", "bahaya"], ["چهاي", "cahaya"], ["سهاي", "sahaya"], ["دهاݢ", "dahaga"], ["بهاوا", "bahawa"]]], ["Perkataan Tradisi", "Perkataan ini perlu dihafal.", [["د", "di"], ["دان", "dan"], ["ڤد", "pada"], ["دري", "dari"], ["كيت", "kita"], ["ليم", "lima"]]], ["Rangkai Kata", "Dua perkataan digabungkan. Beri jarak antara perkataan.", [["بوكو ݢورو", "buku guru"], ["باجو بيرو", "baju biru"], ["تالي كاسوت", "tali kasut"], ["كاسوت بولا", "kasut bola"], ["ميجا ݢورو", "meja guru"], ["سوسو لمبو", "susu lembu"]]]];
+let AL=0,AI=0,aDemo=0;
+const asasItems=l=>ASAS[l][2]==="LET"?LET.map(x=>[x[0],x[1]]):ASAS[l][2];
+function strokesOf(c,w,h,drawFont){const W=Math.round(w),H=Math.round(h);const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');const fs=drawFont(x);x.fillText(c,w/2,h/2);
+ const d=x.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>110?1:0;
+ let ch=1;while(ch){ch=0;for(let p=0;p<2;p++){const del=[];for(let Y=1;Y<H-1;Y++)for(let X=1;X<W-1;X++){const i=Y*W+X;if(!m[i])continue;
+  const a=[m[i-W],m[i-W+1],m[i+1],m[i+W+1],m[i+W],m[i+W-1],m[i-1],m[i-W-1]];let B=0,A=0;for(let n=0;n<8;n++){B+=a[n];if(!a[n]&&a[(n+1)%8])A++}
+  if(B<2||B>6||A!==1)continue;if(p===0?(a[0]&&a[2]&&a[4])||(a[2]&&a[4]&&a[6]):(a[0]&&a[2]&&a[6])||(a[0]&&a[4]&&a[6]))continue;del.push(i)}
+  if(del.length){ch=1;del.forEach(i=>m[i]=0)}}}
+ const nb=j=>[-W,1,W,-1,-W+1,W+1,W-1,-W-1].map(o=>j+o).filter(q=>m[q]);
+ const seen=new Uint8Array(W*H),bodies=[],dots=[];
+ for(let i=0;i<m.length;i++){if(!m[i]||seen[i])continue;const px=[i],st=[i];seen[i]=1;while(st.length){nb(st.pop()).forEach(q=>{if(!seen[q]){seen[q]=1;px.push(q);st.push(q)}})}
+  const xs=px.map(j=>j%W),ys=px.map(j=>j/W|0),o={px,max:Math.max(...xs),x:(Math.max(...xs)+Math.min(...xs))/2,y:(Math.max(...ys)+Math.min(...ys))/2};(px.length<fs*.16?dots:bodies).push(o)}
+ bodies.sort((a,b)=>b.max-a.max);dots.sort((a,b)=>b.x-a.x);
+ const used=new Uint8Array(W*H),out=[];
+ bodies.forEach(B=>{let left=B.px.slice();while(left.length){
+  let ends=left.filter(j=>nb(j).filter(q=>!used[q]).length<=1);if(!ends.length)ends=left;
+  const best=(a,b)=>(b%W)-(b/W|0)*.8>(a%W)-(a/W|0)*.8?b:a;let j=ends.reduce(best);
+  const ys=left.map(q=>q/W|0),y0=Math.min(...ys),y1=Math.max(...ys),xs=left.map(q=>q%W);
+  if((j/W|0)>y0+(y1-y0)*.7&&(j%W)<(Math.min(...xs)+Math.max(...xs))/2)j=left.reduce(best);const path=[j];used[j]=1;
+  for(;;){const n=nb(j).filter(q=>!used[q]);if(!n.length)break;const o=path[Math.max(0,path.length-7)];const vx=(j%W)-(o%W),vy=(j/W|0)-(o/W|0);
+   const sc=q=>path.length<3?-(q%W):((q%W)-(j%W))*vx+((q/W|0)-(j/W|0))*vy;n.sort((p,q)=>sc(q)-sc(p));j=n[0];path.push(j);used[j]=1}
+  if(path.length>fs*.12)out.push({p:path.map(q=>[q%W,q/W|0])});
+  left=left.filter(q=>!used[q])}});
+ dots.forEach(D=>out.push({dot:[D.x,D.y]}));return out}
+function rAsas(){const el=$('#p-asas'),L=asasItems(AL);AI=(AI+L.length)%L.length;const[t,r]=L[AI];aDemo++;
+ el.innerHTML=`<div class="card"><h2>Modul Asas Jawi</h2><div class="chips">${ASAS.map((a,i)=>`<div class="chip ${i===AL?'on':''}" data-l="${i}">${i+1}. ${a[0]}</div>`).join("")}</div>
+ <div class="tip">${ASAS[AL][1]}</div></div>
+ <div class="card"><h3>${r} <small>(${AI+1}/${L.length})</small></h3><div class="cv" id="acv"><canvas id="ag"></canvas><canvas id="ad"></canvas></div>
+ <p>Mula di <b>nombor 1</b>, ikut anak panah. Titik huruf ditulis akhir sekali.</p>
+ <div class="row"><button class="btn gold" id="asay">🔊 Dengar</button><button class="btn alt" id="ademo">▶ Tunjuk arah</button><button class="btn alt" id="aclr">🧽 Padam</button></div>
+ <div class="row" style="margin-top:12px"><button class="btn alt" id="aprev">◀ Sebelum</button><button class="btn" id="anext">Seterusnya ▶</button></div></div>`;
+ el.querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>{AL=+c.dataset.l;AI=0;rAsas()});
+ $('#aprev').onclick=()=>{AI--;rAsas()};$('#anext').onclick=()=>{AI++;rAsas()};
+ $('#asay').onclick=()=>AL===0?sayLetter(t):say(r);
+ const cv=$('#acv'),g=$('#ag'),d=$('#ad'),w=cv.clientWidth||320,h=Math.round(Math.min(w,520)*(t.length>2?.85:1)),dpr=window.devicePixelRatio||1;
+ cv.style.height=h+'px';[g,d].forEach(c=>{c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)});
+ const gx=g.getContext('2d'),dx=d.getContext('2d');
+ const font=x=>{let s=h*.62;x.font=`700 ${s}px JawiFont`;const mw=x.measureText(t).width;if(mw>w*.82)s*=w*.82/mw;x.font=`700 ${s}px JawiFont`;x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';return s};
+ const badge=(p,n,col)=>{gx.fillStyle=col;gx.beginPath();gx.arc(p[0],p[1],11,0,7);gx.fill();gx.fillStyle='#fff';gx.font='bold 13px sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.direction='ltr';gx.fillText(n,p[0],p[1])};
+ let S2=[];
+ const base=()=>{gx.clearRect(0,0,w,h);gx.save();font(gx);gx.fillStyle='rgba(15,118,110,.22)';gx.fillText(t,w/2,h/2);gx.restore();
+  S2.forEach(s=>{if(!s.p)return;const p=s.p;gx.setLineDash([5,5]);gx.strokeStyle='#0f766e';gx.lineWidth=2;gx.beginPath();p.forEach((q,i)=>i?gx.lineTo(...q):gx.moveTo(...q));gx.stroke();gx.setLineDash([]);
+   for(let i=Math.min(30,p.length-1);i<p.length;i+=55){const a=p[Math.max(0,i-8)],b=p[i],an=Math.atan2(b[1]-a[1],b[0]-a[0]);gx.save();gx.translate(...b);gx.rotate(an);gx.fillStyle='#b91c1c';gx.beginPath();gx.moveTo(8,0);gx.lineTo(-6,-7);gx.lineTo(-6,7);gx.fill();gx.restore()}});
+  S2.forEach((s,i)=>badge(s.p?s.p[0]:s.dot,i+1,s.p?'#15803d':'#c2410c'))};
+ const my=aDemo;document.fonts.load('700 40px JawiFont',t).then(()=>{if(my!==aDemo)return;S2=strokesOf(t,w,h,font);base()});
+ $('#ademo').onclick=()=>{const me=++aDemo;let s=0,i=0;base();const f=()=>{if(me!==aDemo||!g.isConnected)return;const k=S2[s];if(!k){setTimeout(()=>{if(me===aDemo)base()},900);return}
+  const q=k.p?k.p[Math.min(i,k.p.length-1)]:k.dot;gx.fillStyle='#f59e0b';gx.beginPath();gx.arc(q[0],q[1],8,0,7);gx.fill();i+=2;
+  if(i>=(k.p?k.p.length:40)){s++;i=0;setTimeout(()=>requestAnimationFrame(f),400)}else requestAnimationFrame(f)};f()};
+ let dr=false,l;const pos=e=>{const b=d.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ d.onpointerdown=e=>{dr=true;l=pos(e);d.setPointerCapture(e.pointerId);e.preventDefault()};
+ d.onpointermove=e=>{if(!dr)return;const p=pos(e);dx.strokeStyle='#7c3aed';dx.lineWidth=12;dx.lineCap='round';dx.beginPath();dx.moveTo(...l);dx.lineTo(...p);dx.stroke();l=p};
+ d.onpointerup=d.onpointercancel=()=>{dr=false};
+ $('#aclr').onclick=()=>dx.clearRect(0,0,w,h)}
+
 /* ---------- Navigasi ---------- */
-const TABS=[["belajar","📖","Belajar"],["surih","✍️","Surih"],["petikan","📜","Petikan"],["glosari","📚","Glosari"],["kuiz","📝","Kuiz"],["main","🎮","Main"],["analisis","📊","Analisis"]];
+const TABS=[["belajar","📖","Belajar"],["asas","✏️","Asas"],["surih","✍️","Surih"],["petikan","📜","Petikan"],["glosari","📚","Glosari"],["kuiz","📝","Kuiz"],["main","🎮","Main"],["analisis","📊","Analisis"]];
 $('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("");
 let cur="belajar";
 function go(t){cur=t;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
@@ -498,7 +555,7 @@ function go(t){cur=t;document.querySelectorAll('.page').forEach(p=>p.classList.t
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 function drawYears(){$('#years').innerHTML=[1,2,3,4,5,6].map(y=>`<button class="${y===S.year?'on':''}" data-y="${y}">Thn ${y}</button>`).join("")}
 $('#years').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.year=+b.dataset.y;save();drawYears();openUnit=null;render(cur)};
-function render(t){({belajar:rBelajar,surih:rSurih,petikan:rPetikan,glosari:rGlosari,kuiz:rKuiz,main:rMain,analisis:rAnalisis})[t]()}
+function render(t){({belajar:rBelajar,asas:rAsas,surih:rSurih,petikan:rPetikan,glosari:rGlosari,kuiz:rKuiz,main:rMain,analisis:rAnalisis})[t]()}
 function modal(html){$('#sheet').innerHTML=html+`<p><button class="btn alt" onclick="closeM()">Tutup</button></p>`;$('#modal').classList.add('on')}
 function closeM(){$('#modal').classList.remove('on');if(typeof cur!=='undefined'&&cur==='analisis')rAnalisis()}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeM()};
